@@ -11,6 +11,22 @@
     <description>Builds, tests, and runs the project StockScanE.</description>
     <import file="nbproject/build-impl.xml"/>
 
+    <target name="test" depends="compile-test" description="Ejecuta la suite JUnit 5 sin abrir ventanas.">
+        <mkdir dir="${build.test.results.dir}"/>
+        <java jar="${junit.console.jar}" fork="true" failonerror="true">
+            <jvmarg value="-Djava.awt.headless=true"/>
+            <arg value="execute"/>
+            <arg value="--class-path"/>
+            <arg path="${run.test.classpath}"/>
+            <arg value="--scan-class-path"/>
+            <arg value="--include-engine=junit-jupiter"/>
+            <arg value="--fail-if-no-tests"/>
+            <arg value="--disable-ansi-colors"/>
+            <arg value="--reports-dir"/>
+            <arg file="${build.test.results.dir}"/>
+        </java>
+    </target>
+
     <target name="jar-componente" depends="init"
             description="Genera el JAR reutilizable del componente de escaneo de StockScan.">
         <property name="stockscan.component.version" value="1.0.0"/>
