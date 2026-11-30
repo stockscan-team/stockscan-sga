@@ -9,10 +9,10 @@ T# Coevaluación · Sprint 03 — PI
 
 | Miembro evaluado | Evalúa: Álvaro López | Evalúa: Carmen Monge | Evalúa: Ángel Luis Sánchez | Evalúa: Elena Sáez | Media Final |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Álvaro López ** | 9.5 | 9.5 |  | 9.5 | **** |
-| **Carmen Monge** | 9.5 | 9.5 |  | 9.5 | **** |
-| **Ángel Luis Sánchez** | 9.5 | 9 |  | 9 | **** |
-| **Elena Sáez** | 9.5 | 9.5 |  | 9.5 | **** |
+| **Álvaro López ** | 9.5 | 9.5 |  | 9.5 | 9.5 |
+| **Carmen Monge** | 9.5 | 9.5 |  | 9.5 | 9.5 |
+| **Ángel Luis Sánchez** | 9.5 | 9 |  | 9 | 9 |
+| **Elena Sáez** | 9.5 | 9.5 |  | 9.5 | 9.5 |
 
 ##  Valoración individual y aportaciones clave
 
