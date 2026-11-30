@@ -1,7 +1,7 @@
 # Coevaluación · Sprint 03 — PI
 
-* **Fecha de cierre:** DD/MM/2026
-* **Scrum Master del ciclo:** [Nombre del compañero]
+* **Fecha de cierre:** 30/11/2026
+* **Scrum Master del ciclo:** Carmen Monge
 
 ##  Matriz de evaluación del equipo (1 a 10)
 
