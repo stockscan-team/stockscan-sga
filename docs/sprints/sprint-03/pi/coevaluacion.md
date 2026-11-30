@@ -11,7 +11,7 @@ T# Coevaluación · Sprint 03 — PI
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Álvaro López ** | 9.5 |  |  | 9.5 | **** |
 | **Carmen Monge** | 9.5 |  |  | 9.5 | **** |
-| **Ángel Luis Sánchez** | 9.5 |  |  | 9.5 | **** |
+| **Ángel Luis Sánchez** | 9.5 |  |  | 9 | **** |
 | **Elena Sáez** | 9.5 |  |  | 9.5 | **** |
 
 ##  Valoración individual y aportaciones clave
