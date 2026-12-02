@@ -20,7 +20,7 @@ Los avisos informativos de obsolescencia se deben revisar, aunque no detengan el
 |---|---|---|---|
 | Acceso | Enviar campos vacíos | Errores bajo ambos campos | Pendiente |
 | Acceso | Introducir correo válido y contraseña | Aviso de servicio no conectado; no entra | Pendiente |
-| Pantallas | Abrir main_preview.dart y recorrer las cuatro pestañas | Navegación sin errores | Pendiente |
+| Pantallas | Abrir main_vista_previa.dart y recorrer las cuatro pestañas | Navegación sin errores | Pendiente |
 | Stock | Buscar PRD-0087 y filtrar Electrónica | Se muestra el cable, con 8 unidades | Pendiente |
 | Entrada | Añadir 10 tornillos en PAS-01-EST-03 | Total 350, movimiento local registrado | Pendiente |
 | Límite | Añadir 61 tornillos en una sesión nueva | Error de capacidad; total sigue en 340 | Pendiente |
@@ -42,3 +42,11 @@ Los avisos informativos de obsolescencia se deben revisar, aunque no detengan el
 4. Captura del resultado de análisis y pruebas.
 
 No marcar PASS hasta ejecutar y observar cada resultado.
+
+## Revisión de esta actualización
+
+- Estructura e importaciones adaptadas a carpetas en español.
+- Marco de contenido limitado en ventanas grandes.
+- Preparación de seis plataformas y permisos de cámara de Apple y Android.
+- Entrada manual disponible donde el lector no tiene soporte.
+- Pendiente: ejecutar el análisis y las pruebas Flutter, comprobar cámara real y revisar cada plataforma de destino.

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../models/sesion.dart';
-import '../theme.dart';
-import '../widgets/common.dart';
-import 'camera.dart';
+import '../modelos/sesion.dart';
+import '../tema.dart';
+import '../componentes/comunes.dart';
+import 'camara.dart';
 
-class OperationsScreen extends StatelessWidget {
+class PantallaOperaciones extends StatelessWidget {
   final Sesion sesion;
-  const OperationsScreen({super.key, required this.sesion});
+  const PantallaOperaciones({super.key, required this.sesion});
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
     const Text('Cada movimiento cuenta.', style: TextStyle(fontSize: 28,
@@ -24,8 +24,8 @@ class OperationsScreen extends StatelessWidget {
           : tipo == 'Salida' ? 'Recoger los productos del pedido' : 'Mover unidades entre estanterías'),
         trailing: const Icon(Icons.arrow_forward),
         onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) =>
-          tipo == 'Salida' ? PickingScreen(sesion: sesion)
-            : MovementScreen(sesion: sesion, tipo: tipo))),
+          tipo == 'Salida' ? PantallaRecogida(sesion: sesion)
+            : PantallaMovimiento(sesion: sesion, tipo: tipo))),
       ))),
     const Tarjeta(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.info_outline, color: azul), SizedBox(width: 12),
@@ -34,18 +34,19 @@ class OperationsScreen extends StatelessWidget {
   ]);
 }
 
-class MovementScreen extends StatefulWidget {
+// Reutiliza el mismo recorrido para validar entradas, salidas y traspasos.
+class PantallaMovimiento extends StatefulWidget {
   final Sesion sesion;
   final String tipo;
   final String? productoEsperado, ubicacionEsperada;
   final int? cantidadPedido;
-  const MovementScreen({super.key, required this.sesion, required this.tipo,
+  const PantallaMovimiento({super.key, required this.sesion, required this.tipo,
     this.productoEsperado, this.ubicacionEsperada, this.cantidadPedido});
   @override
-  State<MovementScreen> createState() => _MovementScreenState();
+  State<PantallaMovimiento> createState() => _PantallaMovimientoState();
 }
 
-class _MovementScreenState extends State<MovementScreen> {
+class _PantallaMovimientoState extends State<PantallaMovimiento> {
   int paso = 0;
   String origen = '', destino = '', codigo = '';
   final entrada = TextEditingController();
@@ -95,7 +96,7 @@ class _MovementScreenState extends State<MovementScreen> {
 
   Future<void> escanear() async {
     final valor = await Navigator.push<String>(context,
-      MaterialPageRoute<String>(builder: (_) => const CameraScreen()));
+      MaterialPageRoute<String>(builder: (_) => const PantallaCamara()));
     if (!mounted || valor == null) return;
     entrada.text = valor;
     continuar();
@@ -181,14 +182,14 @@ class _MovementScreenState extends State<MovementScreen> {
   }
 }
 
-class PickingScreen extends StatefulWidget {
+class PantallaRecogida extends StatefulWidget {
   final Sesion sesion;
-  const PickingScreen({super.key, required this.sesion});
+  const PantallaRecogida({super.key, required this.sesion});
   @override
-  State<PickingScreen> createState() => _PickingScreenState();
+  State<PantallaRecogida> createState() => _PantallaRecogidaState();
 }
 
-class _PickingScreenState extends State<PickingScreen> {
+class _PantallaRecogidaState extends State<PantallaRecogida> {
   final pedido = {'PRD-0041': 50, 'PRD-0156': 10, 'PRD-0201': 20};
   final ubicacionesPedido = {'PRD-0041': 'PAS-02-EST-04',
     'PRD-0156': 'PAS-01-EST-05', 'PRD-0201': 'PAS-04-EST-02'};
@@ -210,7 +211,7 @@ class _PickingScreenState extends State<PickingScreen> {
           if (widget.sesion.recogidos.contains(item.key)) const Etiqueta('Recogido', color: verde)
           else FilledButton(onPressed: () async {
             final ok = await Navigator.push<bool>(context, MaterialPageRoute<bool>(builder: (_) =>
-              MovementScreen(sesion: widget.sesion, tipo: 'Salida', productoEsperado: item.key,
+              PantallaMovimiento(sesion: widget.sesion, tipo: 'Salida', productoEsperado: item.key,
                 ubicacionEsperada: ubicacionesPedido[item.key], cantidadPedido: item.value)));
             if (!mounted || ok != true) return;
             setState(() => widget.sesion.recogidos.add(item.key));

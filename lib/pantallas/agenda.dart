@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../models/sesion.dart';
-import '../theme.dart';
-import '../widgets/common.dart';
+import '../modelos/sesion.dart';
+import '../tema.dart';
+import '../componentes/comunes.dart';
 
-class AgendaScreen extends StatefulWidget {
+// Muestra las tareas y calcula el tiempo de la jornada actual.
+class PantallaAgenda extends StatefulWidget {
   final Sesion sesion;
-  const AgendaScreen({super.key, required this.sesion});
+  const PantallaAgenda({super.key, required this.sesion});
   @override
-  State<AgendaScreen> createState() => _AgendaScreenState();
+  State<PantallaAgenda> createState() => _PantallaAgendaState();
 }
 
-class _AgendaScreenState extends State<AgendaScreen> {
+class _PantallaAgendaState extends State<PantallaAgenda> {
   DateTime dia = DateUtils.dateOnly(DateTime.now());
   late final Timer reloj;
   final tareas = ['Revisar el muelle de entrada', 'Preparar el pedido ORD-2024-089',

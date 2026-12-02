@@ -4,7 +4,7 @@ import 'package:stockscan_movil/main.dart';
 
 void main() {
   testWidgets('El login exige campos válidos y no concede acceso sin servicio', (tester) async {
-    await tester.pumpWidget(const StockScanApp());
+    await tester.pumpWidget(const AplicacionStockScan());
     await tester.ensureVisible(find.text('Iniciar sesión'));
     await tester.tap(find.text('Iniciar sesión'));
     await tester.pump();

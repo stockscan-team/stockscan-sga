@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import '../models/sesion.dart';
-import '../theme.dart';
-import '../widgets/common.dart';
+import '../modelos/sesion.dart';
+import '../tema.dart';
+import '../componentes/comunes.dart';
 
-class ChatScreen extends StatefulWidget {
+// Conserva los mensajes de la sesión y permite adjuntar referencias.
+class PantallaChat extends StatefulWidget {
   final Sesion sesion;
-  const ChatScreen({super.key, required this.sesion});
+  const PantallaChat({super.key, required this.sesion});
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  State<PantallaChat> createState() => _PantallaChatState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _PantallaChatState extends State<PantallaChat> {
   final textoMensaje = TextEditingController();
   final scroll = ScrollController();
   String? enlace;

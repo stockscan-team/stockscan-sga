@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import '../models/sesion.dart';
-import '../theme.dart';
-import '../widgets/common.dart';
+import '../modelos/sesion.dart';
+import '../tema.dart';
+import '../componentes/comunes.dart';
 
-class StockScreen extends StatefulWidget {
+// Permite buscar productos y consultar sus cantidades por ubicación.
+class PantallaInventario extends StatefulWidget {
   final Sesion sesion;
-  const StockScreen({super.key, required this.sesion});
+  const PantallaInventario({super.key, required this.sesion});
   @override
-  State<StockScreen> createState() => _StockScreenState();
+  State<PantallaInventario> createState() => _PantallaInventarioState();
 }
 
-class _StockScreenState extends State<StockScreen> {
+class _PantallaInventarioState extends State<PantallaInventario> {
   String filtro = 'Todos', busqueda = '';
 
   @override

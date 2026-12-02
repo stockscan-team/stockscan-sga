@@ -13,39 +13,39 @@ git log --oneline
 bash preparar.command
 ```
 
-## Incorporarlo al repositorio del equipo conservando los commits
+## Subirlo al repositorio del equipo: opción sencilla
 
-Estos comandos incorporan el historial como una subcarpeta a una nueva rama del repositorio del equipo. No sustituyen StockScanE ni la documentación existente.
-
-Primero, en el checkout del repositorio:
+1. Abre tu copia del repositorio y comprueba que no hay cambios pendientes:
 
 ```bash
 cd "$HOME/Documents/StockScan-Git/stockscan-sga"
 git status
 ```
 
-Si hay cambios sin guardar, no continúes hasta guardarlos en su rama. Si está limpio:
+2. Con la copia limpia, crea una rama desde la versión actual del equipo:
 
 ```bash
 git fetch origin
 git switch -c alvaro/stockscan-movil-interfaz origin/main
-git subtree add --prefix=StockScanM "$HOME/Desktop/stockscan_movil_interfaz" alvaro/interfaz-movil
-git diff --stat origin/main
-git log --oneline -6
 ```
 
-La carpeta `StockScanM` debe estar libre. Si ya existe, revisa su contenido antes de integrar; no la borres. Revisa y ejecuta el proyecto desde esa carpeta.
+3. Copia con Finder la carpeta del proyecto descomprimido dentro de `stockscan-sga` y llámala `StockScanM`. Si ya existe esa carpeta, no la sustituyas: compara primero ambas versiones. No copies una carpeta `.git` ni las carpetas generadas `build` y `.dart_tool`.
 
-Después de comprobarlo:
+4. Abre `StockScanM` en Android Studio y ejecuta `bash preparar.command`. Revisa la aplicación en el emulador. Cuando las comprobaciones terminen correctamente:
 
 ```bash
+git add StockScanM
+git diff --cached --stat
+git commit -m "Añade aplicación Flutter de StockScan para operarios"
 git push -u origin alvaro/stockscan-movil-interfaz
 ```
 
-Abre una pull request hacia main para que el equipo revise la interfaz. No uses `--force`.
+5. Abre en GitHub una pull request hacia `main`. La aplicación estará en la rama hasta que el equipo la revise y fusione.
 
-Título sugerido: `Añade interfaz Flutter de StockScan para operarios`.
+Título: **Añade interfaz Flutter de StockScan para operarios**.
 
-Descripción sugerida:
+Descripción:
 
-> Incorpora el formulario de acceso y las pantallas de stock, escaneo, picking, traspaso, chat y agenda a partir del diseño móvil. La versión trabaja en memoria, sin SQLite ni servicios remotos. El acceso real y la sincronización quedan pendientes. Incluye una entrada separada para revisar la interfaz y pruebas que deben ejecutarse con Flutter antes de fusionar.
+> Incorpora acceso, inventario, escaneo, picking, traspaso, chat y agenda. Las operaciones se mantienen en memoria. El acceso real y los servicios compartidos quedan pendientes de integración. Incluye documentación y comprobaciones del formulario y de los movimientos.
+
+Esta opción crea un commit de incorporación en el repositorio del equipo. El bundle conserva aparte los commits de preparación; copiar la carpeta no importa ese historial. No se ha realizado ninguna subida automática a GitHub.

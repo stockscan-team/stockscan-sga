@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stockscan_movil/models/sesion.dart';
+import 'package:stockscan_movil/modelos/sesion.dart';
 
 void main() {
   test('Un traspaso conserva el total y reparte las existencias', () {

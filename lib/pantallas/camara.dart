@@ -1,20 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 // La cámara se abre solo al pulsar Escanear y se libera al salir.
-class CameraScreen extends StatefulWidget {
-  const CameraScreen({super.key});
+class PantallaCamara extends StatefulWidget {
+  const PantallaCamara({super.key});
   @override
-  State<CameraScreen> createState() => _CameraScreenState();
+  State<PantallaCamara> createState() => _PantallaCamaraState();
 }
 
-class _CameraScreenState extends State<CameraScreen> {
+class _PantallaCamaraState extends State<PantallaCamara> {
   bool recibido = false;
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
     appBar: AppBar(title: const Text('Escanear código')),
-    body: Stack(children: [
+    body: !kIsWeb && (defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux)
+      ? Center(child: Padding(padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.keyboard, color: Colors.white, size: 48),
+            const SizedBox(height: 16),
+            const Text('En esta plataforma utiliza la entrada manual del código.',
+              style: TextStyle(color: Colors.white), textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Volver')),
+          ])))
+      : Stack(children: [
       MobileScanner(onDetect: (captura) {
         if (recibido) return;
         for (final codigo in captura.barcodes) {

@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import '../theme.dart';
-import '../widgets/common.dart';
+import '../tema.dart';
+import '../componentes/comunes.dart';
 
-class LoginScreen extends StatefulWidget {
+// Valida los campos del formulario antes de solicitar el acceso.
+class PantallaAcceso extends StatefulWidget {
   final VoidCallback? abrirVistaPrevia;
-  const LoginScreen({super.key, this.abrirVistaPrevia});
+  const PantallaAcceso({super.key, this.abrirVistaPrevia});
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<PantallaAcceso> createState() => _PantallaAccesoState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _PantallaAccesoState extends State<PantallaAcceso> {
   final formulario = GlobalKey<FormState>();
   final correo = TextEditingController();
   final clave = TextEditingController();
@@ -72,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: const Text('¿Olvidaste tu contraseña?'))),
           const SizedBox(height: 10),
           FilledButton(onPressed: entrar, child: const Text('Iniciar sesión')),
-          // Esta entrada solo está disponible al ejecutar main_preview.dart.
+          // Esta entrada solo está disponible al ejecutar main_vista_previa.dart.
           if (widget.abrirVistaPrevia != null) ...[
             const SizedBox(height: 16),
             OutlinedButton(onPressed: widget.abrirVistaPrevia,

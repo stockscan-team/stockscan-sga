@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme.dart';
+import '../tema.dart';
 
 class Tarjeta extends StatelessWidget {
   final Widget child;

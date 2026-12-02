@@ -6,7 +6,7 @@ Interfaz Flutter para operarios, adaptada del archivo `MobileApp.tsx` de Figma M
 
 Esta entrega contiene la interfaz y su comportamiento local. No incluye SQLite, servidor ni cuentas reales. Los productos de referencia proceden del diseño; los cambios se mantienen en memoria hasta cerrar la sesión. No es una versión de producción.
 
-El formulario **Iniciar sesión** valida el formato de los campos, pero no concede acceso sin un servicio de autenticación. No hay contraseñas fijas ni se guardan las introducidas. Para revisar el resto de pantallas se incluye una entrada de desarrollo separada, `lib/main_preview.dart`.
+El formulario **Iniciar sesión** valida el formato de los campos, pero no concede acceso sin un servicio de autenticación. No hay contraseñas fijas ni se guardan las introducidas. Para revisar el resto de pantallas se incluye una entrada de desarrollo separada, `lib/main_vista_previa.dart`.
 
 ## Abrir en Android Studio
 
@@ -18,7 +18,7 @@ El formulario **Iniciar sesión** valida el formato de los campos, pero no conce
 bash preparar.command
 ```
 
-El script genera Android e iOS con tu Flutter instalado, configura el permiso de cámara, descarga dependencias y ejecuta el análisis y las pruebas. Necesita Flutter, Python 3 y el SDK de Android configurados.
+El script genera las carpetas de Android, iOS, web, macOS, Windows y Linux con tu Flutter instalado, configura los permisos de cámara, descarga dependencias y ejecuta el análisis y las pruebas. Necesita Flutter y Python 3. Cada plataforma requiere también sus herramientas de compilación.
 
 Para abrir el login:
 
@@ -30,12 +30,12 @@ flutter run -d emulator-5554
 Para recorrer todas las pantallas sin un servicio de acceso:
 
 ```bash
-flutter run -d emulator-5554 -t lib/main_preview.dart
+flutter run -d emulator-5554 -t lib/main_vista_previa.dart
 ```
 
 Pulsa **Ver interfaz sin iniciar sesión**. No utilices credenciales reales para revisar la interfaz. Si tu dispositivo tiene otro identificador, sustituye `emulator-5554` por el que muestre `flutter devices`.
 
-En Android Studio, selecciona el emulador Android en la barra superior. El proyecto no genera la plataforma macOS. Para iOS hacen falta Xcode y la configuración correspondiente de Flutter.
+En Android Studio, selecciona el emulador Android en la barra superior. Para iOS y macOS hacen falta Xcode y la configuración correspondiente de Flutter. Generar las carpetas no instala esas herramientas.
 
 ## Pantallas y funciones
 
@@ -53,13 +53,13 @@ En Android Studio, selecciona el emulador Android en la barra superior. El proye
 ## Organización
 
 - `lib/main.dart`: aplicación y acceso normal.
-- `lib/main_preview.dart`: recorrido de interfaz sin autenticación.
-- `lib/theme.dart`: colores y apariencia comunes.
-- `lib/screens/`: cada pantalla en su archivo.
-- `lib/widgets/common.dart`: tarjetas, etiquetas y avisos compartidos.
-- `lib/models/sesion.dart`: productos, mensajes y operaciones temporales.
+- `lib/main_vista_previa.dart`: recorrido de interfaz sin autenticación.
+- `lib/tema.dart`: colores y apariencia comunes.
+- `lib/pantallas/`: cada pantalla en su archivo.
+- `lib/componentes/comunes.dart`: tarjetas, etiquetas y avisos compartidos.
+- `lib/modelos/sesion.dart`: productos, mensajes y operaciones temporales.
 - `test/`: comprobaciones del formulario y de las operaciones.
-- `tools/configurar_permisos.py`: permiso de cámara de Android/iOS.
+- `tools/configurar_permisos.py`: permisos de cámara de Android, iOS y macOS.
 
 Se utilizan `StatefulWidget`, `setState`, listas y clases sencillas. No se añaden gestores de estado ni capas de persistencia.
 
@@ -88,3 +88,20 @@ El lector admite códigos que contengan esos identificadores. No se ha añadido 
 Consulta `VERIFICACION.md`. La sintaxis Dart y el script se han revisado en el entorno de preparación. **No se han ejecutado Flutter, el emulador ni las pruebas Flutter en ese entorno**: no hay SDK Flutter disponible. El resultado previo de `flutter test` de la primera aplicación no valida esta nueva versión.
 
 Ejecuta `bash preparar.command` en tu Mac y conserva la salida de `flutter analyze` y `flutter test` antes de incorporar la versión a la rama principal.
+
+## Otras plataformas
+
+La interfaz ocupa el ancho del teléfono y limita su contenido a 720 píxeles en ventanas grandes. Mantiene las mismas pantallas y operaciones locales.
+
+| Plataforma | Ejecución | Cámara |
+|---|---|---|
+| Android | `flutter run -d emulator-5554 -t lib/main_vista_previa.dart` | Requiere permiso y una cámara disponible |
+| iOS | Seleccionar el dispositivo en `flutter devices` | Revisar en iPhone físico |
+| macOS | `flutter run -d macos -t lib/main_vista_previa.dart` | Permiso de cámara y Xcode configurado |
+| Web | `flutter run -d chrome -t lib/main_vista_previa.dart` | Requiere permiso; usar localhost o HTTPS |
+| Windows | `flutter run -d windows -t lib/main_vista_previa.dart` | Entrada manual de códigos |
+| Linux | `flutter run -d linux -t lib/main_vista_previa.dart` | Entrada manual de códigos |
+
+Windows y Linux se compilan desde sus sistemas correspondientes. En ellos ejecuta `python preparar.py` o `python3 preparar.py`, según tu instalación. La compatibilidad prevista no sustituye las pruebas en cada dispositivo.
+
+Referencia del lector: https://pub.dev/packages/mobile_scanner.

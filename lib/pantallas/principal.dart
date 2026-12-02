@@ -1,29 +1,30 @@
 import 'package:flutter/material.dart';
-import '../models/sesion.dart';
-import '../theme.dart';
-import '../widgets/common.dart';
+import '../modelos/sesion.dart';
+import '../tema.dart';
+import '../componentes/comunes.dart';
 import 'agenda.dart';
 import 'chat.dart';
-import 'operations.dart';
-import 'stock.dart';
+import 'operaciones.dart';
+import 'inventario.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+// Mantiene los datos de la sesión y la navegación entre las cuatro secciones.
+class PantallaPrincipal extends StatefulWidget {
+  const PantallaPrincipal({super.key});
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<PantallaPrincipal> createState() => _PantallaPrincipalState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _PantallaPrincipalState extends State<PantallaPrincipal> {
   final sesion = Sesion();
   int pagina = 0;
   @override
   Widget build(BuildContext context) {
-    final pantallas = [StockScreen(sesion: sesion), OperationsScreen(sesion: sesion),
-      ChatScreen(sesion: sesion), AgendaScreen(sesion: sesion)];
+    final pantallas = [PantallaInventario(sesion: sesion), PantallaOperaciones(sesion: sesion),
+      PantallaChat(sesion: sesion), PantallaAgenda(sesion: sesion)];
     return Scaffold(
       appBar: AppBar(title: const Text('StockScan', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [IconButton(tooltip: 'Estado y movimientos locales', icon: const Icon(Icons.cloud_off_outlined),
-          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => OfflineScreen(sesion: sesion)))),
+          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PantallaEstado(sesion: sesion)))),
           IconButton(tooltip: 'Cerrar vista previa', icon: const Icon(Icons.logout), onPressed: () async {
             final salir = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
               title: const Text('¿Cerrar esta sesión?'),
@@ -45,9 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class OfflineScreen extends StatelessWidget {
+class PantallaEstado extends StatelessWidget {
   final Sesion sesion;
-  const OfflineScreen({super.key, required this.sesion});
+  const PantallaEstado({super.key, required this.sesion});
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Estado de la aplicación')),
