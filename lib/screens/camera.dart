@@ -37,7 +37,7 @@ class _CameraScreenState extends State<CameraScreen> {
         child: SafeArea(child: Padding(padding: EdgeInsets.all(24),
           child: Text('Acerca el código de barras o QR a la cámara.',
             textAlign: TextAlign.center, style: TextStyle(color: Colors.white,
-              backgroundColor: Colors.black54))))),
+              backgroundColor: Colors.black54)))))),
     ]),
   );
 }

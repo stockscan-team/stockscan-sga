@@ -111,8 +111,8 @@ class _MovementScreenState extends State<MovementScreen> {
       setState(() { error = fallo; guardando = false; });
       return;
     }
-    Navigator.pop(context, true);
     aviso(context, '${widget.tipo} aplicada en la vista previa. No se ha enviado al almacén.');
+    Navigator.pop(context, true);
   }
 
   @override
