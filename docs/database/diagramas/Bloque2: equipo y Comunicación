@@ -1,0 +1,63 @@
+#### Bloque 2: equipo y comunicación
+
+```mermaid
+erDiagram
+    USUARIO ||--o{ TURNO : tiene
+    ALMACEN ||--o{ TURNO : "se trabaja en"
+    USUARIO ||--o{ TAREA : "es responsable de"
+    ALMACEN ||--o{ TAREA : pertenece
+    UBICACION |o--o{ TAREA : "se refiere a"
+    PRODUCTO |o--o{ TAREA : "se refiere a"
+    USUARIO ||--o{ FICHAJE : realiza
+    ALMACEN ||--o{ FICHAJE : "se registra en"
+    USUARIO ||--o{ MENSAJE : escribe
+
+    USUARIO {
+        integer id_usuario PK
+        text nombre
+        text correo UK
+        text rol
+    }
+    ALMACEN {
+        integer id_almacen PK
+        text nombre
+    }
+    TURNO {
+        integer id_turno PK
+        integer id_usuario FK
+        integer id_almacen FK
+        integer inicio
+        integer fin
+    }
+    TAREA {
+        integer id_tarea PK
+        integer id_usuario FK
+        integer id_almacen FK
+        integer id_ubicacion FK
+        integer id_producto FK
+        text titulo
+        text estado
+        integer prevista
+    }
+    FICHAJE {
+        integer id_fichaje PK
+        integer id_usuario FK
+        integer id_almacen FK
+        integer entrada
+        integer salida
+    }
+    MENSAJE {
+        integer id_mensaje PK
+        integer id_usuario FK
+        text contenido
+        integer fecha
+    }
+    UBICACION {
+        integer id_ubicacion PK
+        text codigo
+    }
+    PRODUCTO {
+        integer id_producto PK
+        text nombre
+    }
+```
