@@ -1,0 +1,1 @@
+SELECT * FROM stock_almacen ORDER BY id_almacen;
