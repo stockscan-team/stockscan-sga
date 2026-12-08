@@ -11,10 +11,10 @@
     <description>Builds, tests, and runs the project StockScanE.</description>
     <import file="nbproject/build-impl.xml"/>
 
-    <target name="test" depends="compile-test" description="Ejecuta la suite JUnit 5 sin abrir ventanas.">
+    <target name="test" depends="compile-test" description="Ejecuta la suite JUnit 5.">
         <mkdir dir="${build.test.results.dir}"/>
         <java jar="${junit.console.jar}" fork="true" failonerror="true">
-            <jvmarg value="-Djava.awt.headless=true"/>
+            <jvmarg value="-Djava.awt.headless=false"/>
             <arg value="execute"/>
             <arg value="--class-path"/>
             <arg path="${run.test.classpath}"/>
@@ -118,7 +118,7 @@
                 </condition>
                 <javac debug="@{debug}" deprecation="${javac.deprecation}" destdir="@{destdir}" encoding="${source.encoding}" excludes="@{excludes}" fork="${javac.fork}" includeantruntime="false" includes="@{includes}" release="${javac.release}" sourcepath="@{sourcepath}" srcdir="@{srcdir}" tempdir="${java.io.tmpdir}">
                     <!-- La aplicación consume estas clases desde el JAR. Sus fuentes
-                         siguen disponibles para jar-componente y javadoc. -->
+                    siguen disponibles para jar-componente y javadoc. -->
                     <exclude name="com/stockscan/view/components/BasePanel.java"/>
                     <exclude name="com/stockscan/view/components/ComponenteStockScan.java"/>
                     <exclude name="com/stockscan/view/events/StockScanEvent.java"/>
