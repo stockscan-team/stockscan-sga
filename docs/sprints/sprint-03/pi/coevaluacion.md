@@ -1,4 +1,4 @@
-T# Coevaluación · Sprint 03 — PI
+# Coevaluación · Sprint 03 — PI
 
 * **Fecha de cierre:** 30/11/2026
 * **Scrum Master del ciclo:** Carmen Monge
