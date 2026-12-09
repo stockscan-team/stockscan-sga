@@ -8,6 +8,7 @@ permissions:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -20,6 +21,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth
 
       - name: Ejecutar las pruebas JUnit 5
+        timeout-minutes: 5
         run: xvfb-run -a ant -f StockScanE/build.xml test
 
       - name: Guardar los resultados
