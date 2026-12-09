@@ -4,6 +4,7 @@ import java.awt.Component;
 import java.io.InputStream;
 import javax.swing.SwingUtilities;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.base.JRBasePrintPage;
 import net.sf.jasperreports.swing.JRViewer;
 import org.junit.jupiter.api.Test;
 
@@ -35,12 +36,18 @@ public class VisorInformePanelTest {
 
     @Test
     void integraJRViewerAlMostrarJasperPrint() throws Exception {
-        VisorInformePanel panel = new VisorInformePanel();
-        JasperPrint printVacio = new JasperPrint();
+        JasperPrint informe = new JasperPrint();
+        informe.setPageWidth(595);
+        informe.setPageHeight(842);
+        // JRViewer abre un diálogo modal si el informe no tiene páginas.
+        informe.addPage(new JRBasePrintPage());
 
-        SwingUtilities.invokeAndWait(() -> panel.mostrarJasperPrint(printVacio));
+        SwingUtilities.invokeAndWait(() -> {
+            VisorInformePanel panel = new VisorInformePanel();
+            panel.mostrarJasperPrint(informe);
 
-        Component central = panel.getComponent(0);
-        assertInstanceOf(JRViewer.class, central);
+            Component central = panel.getComponent(0);
+            assertInstanceOf(JRViewer.class, central);
+        });
     }
 }
