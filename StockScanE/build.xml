@@ -22,6 +22,7 @@
             <arg value="--include-engine=junit-jupiter"/>
             <arg value="--fail-if-no-tests"/>
             <arg value="--disable-ansi-colors"/>
+            <arg value="--details=verbose"/>
             <arg value="--reports-dir"/>
             <arg file="${build.test.results.dir}"/>
         </java>
