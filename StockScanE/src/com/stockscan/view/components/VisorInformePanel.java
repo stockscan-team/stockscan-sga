@@ -41,8 +41,11 @@ public class VisorInformePanel extends BasePanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /** Etiqueta que muestra el estado de carga o el error de generación. */
     private final JLabel estadoLabel;
+    /** Visor del informe instalado en el panel. */
     private JRViewer visorActual;
+    /** Tarea activa que genera el informe en segundo plano. */
     private SwingWorker<JasperPrint, Void> tareaActual;
 
     /**
