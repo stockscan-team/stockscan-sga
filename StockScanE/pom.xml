@@ -46,32 +46,15 @@
     </dependencies>
 
     <build>
-        <!-- Configuración provisional mientras conservamos las carpetas de Ant. -->
-        <sourceDirectory>src</sourceDirectory>
-        <testSourceDirectory>test</testSourceDirectory>
-
-        <!-- Copiamos imágenes y otros recursos conservando sus rutas internas. -->
-        <resources>
-            <resource>
-                <directory>src</directory>
-                <filtering>false</filtering>
-                <excludes>
-                    <exclude>**/*.java</exclude>
-                    <exclude>**/*.form</exclude>
-                </excludes>
-            </resource>
-        </resources>
-
-        <testResources>
-            <testResource>
-                <directory>test</directory>
-                <filtering>false</filtering>
-                <excludes>
-                    <exclude>**/*.java</exclude>
-                    <exclude>**/*.form</exclude>
-                </excludes>
-            </testResource>
-        </testResources>
+        <!--
+            Estructura estándar de Maven (tarea 4.0.3):
+              src/main/java       -> código fuente y formularios .form de NetBeans
+              src/main/resources  -> imágenes, plantillas .jrxml/.jasper y otros recursos
+              src/test/java       -> pruebas JUnit 5
+            Al usar las carpetas por defecto no hace falta declarar sourceDirectory,
+            testSourceDirectory ni resources. Los .form quedan fuera del JAR porque
+            Maven solo copia como recursos el contenido de src/main/resources.
+        -->
 
         <plugins>
             <!-- Compila las clases de la aplicación y las pruebas. -->
