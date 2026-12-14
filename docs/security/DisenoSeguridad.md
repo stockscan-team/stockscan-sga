@@ -196,13 +196,47 @@ Carmen completará las medidas sobre permisos de archivos, cifrado del equipo y 
 
 La conexión normal al archivo SQLite no utiliza un usuario y contraseña de servidor. La contraseña de StockScan protege el acceso mediante la aplicación, pero no cifra por sí misma la base.
 
-### 7.2. Parte que completará Carmen
+### 7.2. Gestión operativa de secretos y configuración
 
-- Definir dónde se guarda la configuración local.
-- Revisar qué archivos deben quedar fuera de Git.
-- Limitar quién puede acceder a secretos y copias.
-- Definir cómo sustituir una credencial comprometida.
-- Revisar el repositorio y su historial si se detecta una filtración.
+La configuración local de StockScan deberá mantenerse separada del código fuente y de los archivos compartidos mediante Git.
+
+Se establecen las siguientes medidas:
+
+- Los archivos de configuración que contengan información sensible se almacenarán fuera del repositorio y de las carpetas compartidas del proyecto.
+- Se utilizará una ubicación de datos de aplicación correspondiente al usuario del sistema operativo que ejecute StockScan.
+- El acceso a estos archivos estará limitado a las cuentas del sistema operativo que necesiten utilizar la aplicación.
+- No se guardarán contraseñas en texto legible, credenciales de acceso ni claves privadas dentro de clases Java, scripts SQL, documentación o archivos versionados.
+- Los archivos de ejemplo que se incorporen al repositorio utilizarán exclusivamente valores ficticios y no contendrán secretos reales.
+- Las credenciales necesarias para futuras integraciones externas deberán almacenarse fuera del código y contar con un procedimiento de custodia y renovación.
+
+En la versión actual, la aplicación utiliza SQLite local y no dispone de credenciales de conexión a un servidor de base de datos. La contraseña de acceso a StockScan y los hashes almacenados en la base de datos no deben confundirse con un mecanismo de cifrado del archivo SQLite.
+
+### 7.3. Protección del repositorio
+
+El archivo `.gitignore` excluirá los archivos locales que puedan contener información sensible o datos de trabajo, incluyendo:
+
+- Bases de datos SQLite locales y sus archivos auxiliares.
+- Copias de seguridad de bases de datos.
+- Archivos de configuración local.
+- Archivos de variables de entorno.
+- Registros técnicos generados durante la ejecución.
+
+Antes de realizar un commit se revisarán los archivos incluidos mediante Git para comprobar que no se incorporan bases de datos reales, credenciales, secretos ni registros con información personal.
+
+La exclusión mediante `.gitignore` evita incorporar nuevos archivos no versionados, pero no elimina los archivos que ya estén registrados en Git.
+
+### 7.4. Procedimiento ante una filtración
+
+Si se detecta que una credencial o secreto ha sido publicado accidentalmente:
+
+1. Identificar el secreto afectado y los servicios o sistemas a los que permite acceder.
+2. Revocar o sustituir la credencial comprometida lo antes posible.
+3. Revisar el repositorio y su historial para determinar qué información se ha expuesto.
+4. Comprobar si existen accesos o usos no autorizados.
+5. Eliminar la información expuesta del repositorio cuando corresponda, teniendo en cuenta que eliminar un archivo de un commit posterior no borra necesariamente su historial.
+6. Documentar la incidencia y las medidas adoptadas.
+
+La revisión del repositorio y la custodia operativa de secretos serán responsabilidad de DevOps, coordinándose con el responsable de la parte backend cuando la incidencia afecte a credenciales de la aplicación.
 
 Añadir un archivo a `.gitignore` no elimina las versiones que ya se hayan subido. Si se publica un secreto, habrá que revocarlo o cambiarlo y revisar el historial [5].
 
