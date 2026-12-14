@@ -8,3 +8,25 @@
 # Archivos de macOS
 .DS_Store
 ._*
+
+# Bases de datos locales SQLite
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Copias de seguridad
+*.bak
+*.backup
+*.db-backup
+
+# Configuración local y variables de entorno
+.env
+.env.*
+!.env.example
+*.local.properties
+
+# Registros de ejecución
+*.log
