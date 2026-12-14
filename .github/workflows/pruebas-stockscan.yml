@@ -22,12 +22,12 @@ jobs:
 
       - name: Ejecutar las pruebas JUnit 5
         timeout-minutes: 5
-        run: xvfb-run -a ant -f StockScanE/build.xml test
+        run: xvfb-run -a mvn -B -ntp -f pom.xml clean verify
 
       - name: Guardar los resultados
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: resultados-junit
-          path: StockScanE/build/test/results/*.xml
+          path: "**/target/surefire-reports/*.xml"
           if-no-files-found: warn
