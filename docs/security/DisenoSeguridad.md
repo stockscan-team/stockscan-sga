@@ -240,27 +240,67 @@ La revisión del repositorio y la custodia operativa de secretos serán responsa
 
 Añadir un archivo a `.gitignore` no elimina las versiones que ya se hayan subido. Si se publica un secreto, habrá que revocarlo o cambiarlo y revisar el historial [5].
 
-## 8. Copias de seguridad
+## 8. Copias de seguridad y restauración
 
-### Propuesta para revisar con Carmen
+### 8.1. Estrategia de copias de seguridad — Carmen
 
-| Aspecto | Propuesta inicial |
+Las copias de seguridad de StockScan deberán permitir recuperar la información almacenada en SQLite ante pérdidas, daños o errores durante las operaciones.
+
+Se establecen las siguientes medidas:
+
+| Aspecto | Medida prevista |
 |---|---|
-| Frecuencia | Copia diaria cuando existan datos de trabajo y antes de modificar el esquema. |
-| Método | Mecanismo de copia consistente de SQLite. |
-| Destino | Ubicación protegida diferente de la carpeta de trabajo. |
-| Protección | Acceso restringido y cifrado del soporte o de la copia. |
-| Retención de pruebas | Siete copias diarias con datos ficticios. |
-| Restauración | Probarla antes de aprobar el procedimiento y después de cambios importantes. |
-| Responsable operativo | Carmen Monge. |
+| Frecuencia | Realizar una copia diaria cuando existan datos de trabajo y otra antes de modificar el esquema de la base de datos. |
+| Método | Utilizar un mecanismo de copia consistente de SQLite, como SQLite Backup API o `VACUUM INTO`. |
+| Ubicación | Guardar las copias fuera del repositorio y separadas de la carpeta de trabajo de la aplicación. |
+| Acceso | Limitar el acceso a las copias mediante los permisos del sistema operativo. |
+| Protección | Utilizar almacenamiento cifrado o cifrar las copias para evitar accesos no autorizados. |
+| Identificación | Registrar la fecha de creación y la versión del esquema correspondiente a cada copia. |
+| Retención de pruebas | Mantener siete copias diarias de prueba con datos ficticios. |
 
-La retención de datos reales se decidirá por separado.
+Las copias de datos reales tendrán un plazo de conservación que deberá decidirse según las necesidades de la empresa y las obligaciones aplicables. No se establece un plazo único para todos los datos.
 
-No se copiará únicamente el archivo principal mientras existan escrituras activas sin asegurar su consistencia. SQLite documenta su API de copias y alternativas como `VACUUM INTO` [6].
+La ubicación definitiva dependerá del sistema operativo y del entorno donde se instale StockScan, pero nunca deberá encontrarse dentro del repositorio Git ni en una carpeta compartida públicamente.
 
-Carmen concretará la herramienta, la ubicación y el procedimiento. La copia debe incluir también una referencia a la versión del esquema.
+### 8.2. Ejecución y consistencia
 
-Una copia en otra carpeta del mismo disco no protege frente al fallo de ese disco. El destino definitivo deberá considerar también este riesgo.
+Las copias deberán generarse mediante un mecanismo que garantice la consistencia de la base de datos.
+
+No se copiará únicamente el archivo principal de SQLite mientras existan escrituras activas sin garantizar previamente que la copia sea consistente, especialmente cuando se utilice el modo WAL.
+
+Antes de realizar cambios importantes en el esquema se generará una copia que permita recuperar el estado anterior si la modificación falla.
+
+Cada copia deberá comprobarse para detectar errores durante su creación y evitar considerar válida una copia incompleta.
+
+### 8.3. Procedimiento de restauración
+
+En caso de pérdida, corrupción o modificación accidental de la base de datos, se seguirá este procedimiento:
+
+1. Detener la aplicación para evitar nuevas escrituras durante la recuperación.
+2. Identificar la última copia válida anterior al incidente.
+3. Comprobar que la copia corresponde a la versión del esquema que se necesita recuperar.
+4. Conservar, cuando sea posible, el archivo afectado para facilitar el análisis del incidente.
+5. Restaurar la copia en la ubicación correspondiente de la base de datos.
+6. Comprobar la integridad de SQLite mediante `PRAGMA integrity_check`.
+7. Iniciar la aplicación y verificar que las operaciones principales funcionan correctamente.
+8. Registrar la restauración, indicando la fecha, la copia utilizada y el resultado de las comprobaciones.
+
+Si la copia no supera las comprobaciones de integridad, no deberá considerarse válida para recuperar el servicio.
+
+### 8.4. Verificación de las copias
+
+La existencia de una copia no garantiza que los datos puedan recuperarse. Por ello, se realizarán pruebas periódicas de restauración en un entorno de prueba, utilizando datos ficticios.
+
+La verificación deberá comprobar:
+
+- Que la copia se ha generado correctamente.
+- Que el archivo restaurado supera la comprobación de integridad.
+- Que los datos de prueba esperados están disponibles.
+- Que la aplicación puede abrir la base de datos restaurada y realizar operaciones básicas.
+
+La prueba de restauración deberá repetirse después de cambios importantes en el procedimiento de copias o en el esquema de la base de datos.
+
+La ejecución de estas medidas y su verificación quedan pendientes de implementación en las tareas correspondientes. Esta documentación define el procedimiento previsto, no garantiza que ya se esté realizando.
 
 ## 9. Validaciones y gestión de errores
 
