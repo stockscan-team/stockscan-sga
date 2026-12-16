@@ -1,33 +1,33 @@
 <div align="center">
- 
+
 # STOCKSCAN
- 
+
 ## Memoria del Sprint 04 · Análisis, diseño técnico y cierre del SOW
- 
+
 ### Proyecto Intermodular
- 
+
 **Proyecto transversal · StockScan SGA**
- 
+
 ---
- 
+
 **Equipo**
- 
+
 Carmen Monge · Álvaro López de San Román  
 Elena Sáez · Ángel Luis Sánchez
- 
+
 **Scrum Master:** Ángel Luis Sánchez
- 
+
 **Fecha de edición:** 16 de diciembre de 2026  
 **Fecha de cierre del sprint:** 21 de diciembre de 2026
- 
+
 **Estado del documento:** en elaboración
- 
+
 </div>
- 
+
 ---
- 
+
 ## Índice
- 
+
 - [1. Perfiles, requisitos (RF/RNF), reglas de negocio y priorización MoSCoW](#1-perfiles-requisitos-rfrnf-reglas-de-negocio-y-priorización-moscow)
   - [1.1. Identificación de usuarios y perfiles](#11-identificación-de-usuarios-y-perfiles)
   - [1.2. Definición de requisitos funcionales](#12-definición-de-requisitos-funcionales)
@@ -82,6 +82,5 @@ Elena Sáez · Ángel Luis Sánchez
   - [6.9. Revisión y finalización del SOW](#69-revisión-y-finalización-del-sow)
   - [6.10. Entrega en Classroom](#610-entrega-en-classroom)
 - [7. Referencias](#7-referencias)
- 
+
 ---
- 
