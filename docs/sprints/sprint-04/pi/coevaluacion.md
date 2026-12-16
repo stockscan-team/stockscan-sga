@@ -1,26 +1,26 @@
 # Coevaluación · Sprint 04 — PI
-
-* **Fecha de cierre:** DD/MM/2026
-* **Scrum Master del ciclo:** [Nombre del compañero]
-
+ 
+* **Fecha de cierre:** DD/12/2026
+* **Scrum Master del ciclo:** Ángel Luis Sánchez
+ 
 ## 📊 Matriz de evaluación del equipo (1 a 10)
-
+ 
 > *Criterios evaluados: Cumplimiento de tareas, calidad del código/documentación, comunicación en Daily y apoyo al equipo.*
-
-| Miembro evaluado | Evalúa: [Compañero 1] | Evalúa: [Compañero 2] | Evalúa: [Compañero 3] | Evalúa: [Compañero 4] | Media Final |
+ 
+| Miembro evaluado | Evalúa: Álvaro López | Evalúa: Carmen Monge | Evalúa: Ángel Luis Sánchez | Evalúa: Elena Sáez | Media Final |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **[Compañero 1]** | — | 9.5 | 9.5 | 10 | **9.7** |
-| **[Compañero 2]** | 9.5 | — | 9.0 | 9.5 | **9.3** |
-| **[Compañero 3]** | 10 | 9.5 | — | 9.5 | **9.7** |
-| **[Compañero 4]** | 9.5 | 9.5 | 9.5 | — | **9.5** |
-
+| **Álvaro López** |  |  |  |  |  |
+| **Carmen Monge** |  |  |  |  |  |
+| **Ángel Luis Sánchez** |  |  |  |  |  |
+| **Elena Sáez** |  |  |  |  |  |
+ 
 ## 📝 Valoración individual y aportaciones clave
-
-* **[Compañero 1]:** [Resumen de tareas realizadas y puntos fuertes]
-* **[Compañero 2]:** [Resumen de tareas realizadas y puntos fuertes]
-* **[Compañero 3]:** [Resumen de tareas realizadas y puntos fuertes]
-* **[Compañero 4]:** [Resumen de tareas realizadas y puntos fuertes]
-
+ 
+* **Álvaro López:** 
+* **Carmen Monge:** 
+* **Ángel Luis Sánchez:** 
+* **Elena Sáez:** 
+ 
 ## 🔄 Retrospectiva
 * **Qué funcionó bien:** [...]
 * **Qué mejoraremos en el próximo Sprint:** [...]
