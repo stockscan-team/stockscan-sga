@@ -143,6 +143,8 @@
                 <version>3.5.2</version>
                 <configuration>
                     <failIfNoTests>true</failIfNoTests>
+                    <!-- Corta las pruebas si una ventana de Swing se queda bloqueada. -->
+                    <forkedProcessTimeoutInSeconds>180</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>
         </plugins>
