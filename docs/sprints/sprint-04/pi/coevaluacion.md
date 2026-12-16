@@ -1,5 +1,4 @@
 # Coevaluación · Sprint 04 — PI
- 
 * **Fecha de cierre:** 21/12/2026
 * **Scrum Master del ciclo:** Ángel Luis Sánchez
  
@@ -15,7 +14,6 @@
 | **Ángel Luis Sánchez** | - | - | - | - | **-** |
  
 ## 📝 Valoración individual y aportaciones clave
- 
 * **Álvaro López:** 
 * **Carmen Monge:** 
 * **Ángel Luis Sánchez:** 
