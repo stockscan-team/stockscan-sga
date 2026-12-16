@@ -1,18 +1,18 @@
 # Coevaluación · Sprint 04 — PI
  
-* **Fecha de cierre:** DD/12/2026
+* **Fecha de cierre:** 21/12/2026
 * **Scrum Master del ciclo:** Ángel Luis Sánchez
  
-## 📊 Matriz de evaluación del equipo (1 a 10)
- 
+##  Matriz de evaluación del equipo (1 a 10)
+
 > *Criterios evaluados: Cumplimiento de tareas, calidad del código/documentación, comunicación en Daily y apoyo al equipo.*
- 
-| Miembro evaluado | Evalúa: Álvaro López | Evalúa: Carmen Monge | Evalúa: Ángel Luis Sánchez | Evalúa: Elena Sáez | Media Final |
+
+| Miembro evaluado | Evalúa: Carmen Monge | Evalúa: Álvaro López | Evalúa: Elena Saez | Evalúa: Angel Luis | Media Final |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Álvaro López** |  |  |  |  |  |
-| **Carmen Monge** |  |  |  |  |  |
-| **Ángel Luis Sánchez** |  |  |  |  |  |
-| **Elena Sáez** |  |  |  |  |  |
+| **Carmen Monge** | - | - | - | - | **-** |
+| **Álvaro López** | - | - | - | - | **-** |
+| **Elena Sáez** | - | - | - | - | **-** |
+| **Ángel Luis Sánchez** | - | - | - | - | **-** |
  
 ## 📝 Valoración individual y aportaciones clave
  
