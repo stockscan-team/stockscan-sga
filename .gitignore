@@ -1,9 +1,7 @@
 
 
-# Archivos generados por NetBeans
-/StockScanE/build/
-/StockScanE/dist/
-/StockScanE/nbproject/private/
+# Archivos generados por Maven
+target/
 
 # Archivos de macOS
 .DS_Store
