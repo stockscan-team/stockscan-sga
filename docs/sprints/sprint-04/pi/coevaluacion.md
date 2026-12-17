@@ -13,12 +13,12 @@
 | **Elena Sáez** | - | - | - | - | **-** |
 | **Ángel Luis Sánchez** | - | - | - | - | **-** |
  
-## 📝 Valoración individual y aportaciones clave
+## Valoración individual y aportaciones clave
 * **Álvaro López:** 
 * **Carmen Monge:** 
 * **Ángel Luis Sánchez:** 
 * **Elena Sáez:** 
  
-## 🔄 Retrospectiva
+## Retrospectiva
 * **Qué funcionó bien:** [...]
 * **Qué mejoraremos en el próximo Sprint:** [...]
