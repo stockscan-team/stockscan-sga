@@ -114,7 +114,7 @@ public class InformeInventarioFiltrado {
     /**
      * Genera el informe filtrado en el hilo actual, que no puede ser el EDT.
      *
-     * @param plantilla flujo JRXML abierto
+     * @param plantilla flujo de la plantilla abierto (.jasper o .jrxml)
      * @param registros registros del inventario
      * @param filtros   filtros seleccionados
      * @return informe generado; sin páginas si no hay resultados
@@ -134,7 +134,8 @@ public class InformeInventarioFiltrado {
      * <p>Los filtros se validan y se aplican al crear la tarea; si no son
      * válidos se lanza la excepción y no se crea ninguna tarea.</p>
      *
-     * @param abrirPlantilla abre el flujo JRXML en el hilo secundario
+     * @param abrirPlantilla abre el flujo de la plantilla (.jasper o .jrxml)
+     *                       en el hilo secundario
      * @param registros      registros del inventario
      * @param filtros        filtros seleccionados
      * @param receptor       recibe el resultado en el EDT

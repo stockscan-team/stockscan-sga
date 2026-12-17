@@ -90,7 +90,8 @@ class InformeStockReposicionTest {
     @Test
     void laPlantillaTieneElGraficoCircularConLosTresEstadosYSusColores() throws Exception {
         JasperDesign diseno;
-        try (InputStream plantilla = InformeStockReposicion.abrirPlantilla()) {
+        try (InputStream plantilla = InformeStockReposicion.class
+                .getResourceAsStream(InformeStockReposicion.DISENO)) {
             diseno = JRXmlLoader.load(plantilla);
         }
 

@@ -1,5 +1,6 @@
 package com.stockscan.service;
 
+import com.stockscan.service.plantillas.PlantillasInforme;
 import java.awt.BorderLayout;
 import java.util.*;
 import javax.swing.*;
@@ -44,7 +45,7 @@ public class EjemploInforme extends JFrame {
         contenido.repaint();
         List<Map<String, ?>> filas = vacio.isSelected() ? new ArrayList<>() : datosPrueba();
         TareaInformeInventario tarea = new TareaInformeInventario(
-                () -> EjemploInforme.class.getResourceAsStream("/reports/InventarioPrueba.jrxml"),
+                () -> PlantillasInforme.abrir(PlantillasInforme.INVENTARIO),
                 Collections.emptyMap(), new JRMapCollectionDataSource(filas),
                 new TareaInformeInventario.Receptor() {
                     public void completado(JasperPrint informe) {

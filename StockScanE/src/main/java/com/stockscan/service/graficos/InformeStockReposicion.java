@@ -5,6 +5,7 @@ import com.stockscan.service.filtros.FiltroInventario;
 import com.stockscan.service.filtros.FiltrosInventario;
 import com.stockscan.service.filtros.InformeInventarioFiltrado;
 import com.stockscan.service.filtros.RegistroInventario;
+import com.stockscan.service.plantillas.PlantillasInforme;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Clock;
@@ -34,8 +35,11 @@ import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
  */
 public class InformeStockReposicion {
 
-    /** Plantilla del informe en el classpath. */
-    public static final String PLANTILLA =
+    /** Plantilla compilada del informe en el classpath (dentro del JAR). */
+    public static final String PLANTILLA = PlantillasInforme.STOCK_REPOSICION;
+
+    /** Diseño de la plantilla, del que Maven genera {@link #PLANTILLA}. */
+    public static final String DISENO =
             "/reports/InformeStockReposicion.jrxml";
 
     /** Mensaje que se muestra cuando ningún registro cumple los filtros. */
@@ -144,33 +148,23 @@ public class InformeStockReposicion {
      *
      * @param preparacion datos preparados con {@link #preparar}
      * @return informe generado
-     * @throws JRException si falla la compilación o el rellenado
+     * @throws JRException si falla la carga o el rellenado
      * @throws IOException si no se puede leer la plantilla
      */
     public JasperPrint generar(Preparacion preparacion)
             throws JRException, IOException {
         Objects.requireNonNull(preparacion, "Faltan los datos del informe.");
 
-        try (InputStream plantilla = abrirPlantilla()) {
-            return servicio.generar(plantilla, preparacion.parametros(),
-                    preparacion.fuenteDatos());
-        }
+        return servicio.generarCompilado(PlantillasInforme.cargar(PLANTILLA),
+                preparacion.parametros(), preparacion.fuenteDatos());
     }
 
     /**
-     * Abre la plantilla con {@code getResourceAsStream()}.
+     * Abre la plantilla compilada con {@code getResourceAsStream()}.
      *
-     * @return flujo de la plantilla desde el classpath
+     * @return flujo del {@code .jasper} desde el classpath
      */
     public static InputStream abrirPlantilla() {
-        InputStream flujo = InformeStockReposicion.class
-                .getResourceAsStream(PLANTILLA);
-
-        if (flujo == null) {
-            throw new IllegalStateException(
-                    "No se ha encontrado la plantilla " + PLANTILLA + ".");
-        }
-
-        return flujo;
+        return PlantillasInforme.abrir(PLANTILLA);
     }
 }

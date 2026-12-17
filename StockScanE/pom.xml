@@ -156,6 +156,30 @@
                 </configuration>
             </plugin>
 
+            <!-- Compila las plantillas .jrxml a .jasper en target/classes/reports,
+                 para que el JAR lleve las plantillas ya compiladas. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.1</version>
+                <executions>
+                    <execution>
+                        <id>compilar-plantillas</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>com.stockscan.service.plantillas.CompiladorPlantillas</mainClass>
+                            <!-- Se fija aquí para que no lo pisen exec.args ni exec.mainClass de NetBeans. -->
+                            <commandlineArgs>"${project.build.outputDirectory}/reports"</commandlineArgs>
+                            <classpathScope>compile</classpathScope>
+                            <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- JAR de la aplicación: clase principal y librerías de la carpeta lib. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -170,6 +194,28 @@
                         </manifest>
                     </archive>
                 </configuration>
+            </plugin>
+
+            <!-- Pruebas *IT: se ejecutan con "mvn verify" contra el StockScanE.jar ya empaquetado. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <forkedProcessTimeoutInSeconds>180</forkedProcessTimeoutInSeconds>
+                    <systemPropertyVariables>
+                        <java.awt.headless>true</java.awt.headless>
+                        <stockscan.jar>${project.build.directory}/${project.build.finalName}.jar</stockscan.jar>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
             <!-- JavaDoc de la aplicación. -->

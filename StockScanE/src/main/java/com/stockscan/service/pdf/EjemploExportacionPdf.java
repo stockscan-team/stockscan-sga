@@ -2,6 +2,7 @@ package com.stockscan.service.pdf;
 
 import com.stockscan.service.EjemploInforme;
 import com.stockscan.service.ServicioInformeInventario;
+import com.stockscan.service.plantillas.PlantillasInforme;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -21,8 +22,8 @@ import net.sf.jasperreports.view.JasperViewer;
 public class EjemploExportacionPdf {
 
     public static void main(String[] args) {
-        try (InputStream plantilla = EjemploExportacionPdf.class
-                .getResourceAsStream("/reports/InventarioPrueba.jrxml")) {
+        try (InputStream plantilla = PlantillasInforme.abrir(
+                PlantillasInforme.INVENTARIO)) {
 
             JasperPrint informe =
                     new ServicioInformeInventario().generar(
