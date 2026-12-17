@@ -10,7 +10,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Carmen Monge** | - | 9 | - | - | **-** |
 | **Álvaro López** | - | 9 | - | - | **-** |
-| **Elena Sáez** | - | - | 5 | - | **-** |
+| **Elena Sáez** | - | 5 | - | - | **-** |
 | **Ángel Luis Sánchez** | - | 9 | - | - | **-** |
  
 ## Valoración individual y aportaciones clave
