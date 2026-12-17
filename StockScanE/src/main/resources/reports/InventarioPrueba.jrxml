@@ -9,6 +9,19 @@
 			<style forecolor="#B45309"/>
 		</conditionalStyle>
 	</style>
+	<parameter name="FECHA_DESDE" class="java.util.Date"/>
+	<parameter name="FECHA_HASTA" class="java.util.Date"/>
+	<parameter name="FECHA_DESDE_SEG" class="java.lang.Long"/>
+	<parameter name="FECHA_HASTA_SEG" class="java.lang.Long"/>
+	<parameter name="ID_ALMACEN" class="java.lang.Integer"/>
+	<parameter name="ID_UBICACION" class="java.lang.Integer"/>
+	<parameter name="ID_CATEGORIA" class="java.lang.Integer"/>
+	<parameter name="ID_PROVEEDOR" class="java.lang.Integer"/>
+	<parameter name="ESTADOS_STOCK" class="java.util.List"/>
+	<parameter name="INCLUIR_INACTIVOS" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[Boolean.FALSE]]></defaultValueExpression>
+	</parameter>
+	<parameter name="RESUMEN_FILTROS" class="java.lang.String"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT
     p.codigo AS codigo,
@@ -83,6 +96,13 @@ ORDER BY a.nombre, p.codigo]]>
 				</textElement>
 				<text><![CDATA[INFORME DE PRUEBA]]></text>
 			</staticText>
+			<textField>
+				<reportElement x="0" y="97" width="555" height="18" forecolor="#66788B" uuid="3f6d2a8e-5b1c-4c7e-9a4f-2d8e1b7c6a50"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Filtros: " + ($P{RESUMEN_FILTROS} == null ? "sin filtros" : $P{RESUMEN_FILTROS})]]></textFieldExpression>
+			</textField>
 			<staticText>
 				<reportElement x="0" y="120" width="410" height="20" forecolor="#24364B" uuid="f49bac8f-e52f-44c2-b7aa-4fac30ac384b"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
