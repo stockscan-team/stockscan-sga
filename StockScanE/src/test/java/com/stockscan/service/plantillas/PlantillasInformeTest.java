@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperReport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -80,6 +82,7 @@ class PlantillasInformeTest {
     }
 
     @Test
+    @DisabledOnOs({OS.WINDOWS, OS.MAC})
     void lasRutasConMayusculasDistintasNoSeEncuentran() {
         // Dentro del JAR las rutas distinguen mayúsculas aunque Windows no lo haga.
         assertThrows(IllegalStateException.class,

@@ -1,5 +1,6 @@
 package com.stockscan.view.components;
 
+import com.stockscan.service.filtros.InformeInventarioFiltrado;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -111,7 +112,7 @@ public class VisorInformePanel extends BasePanel {
      */
     public void mostrarJasperPrint(JasperPrint jasperPrint) {
         Objects.requireNonNull(jasperPrint, "El JasperPrint no puede ser null.");
-        Runnable actualizar = () -> instalarVisor(new JRViewer(jasperPrint));
+        Runnable actualizar = () -> mostrarResultado(jasperPrint);
         if (SwingUtilities.isEventDispatchThread()) {
             actualizar.run();
         } else {
@@ -227,8 +228,7 @@ public class VisorInformePanel extends BasePanel {
                     return;
                 }
                 try {
-                    JasperPrint resultado = get();
-                    instalarVisor(new JRViewer(resultado));
+                    mostrarResultado(get());
                 } catch (Exception ex) {
                     Throwable causa = ex.getCause() != null ? ex.getCause() : ex;
                     mostrarEstado(
@@ -240,7 +240,16 @@ public class VisorInformePanel extends BasePanel {
         };
         tareaActual.execute();
     }
-
+    
+    private void mostrarResultado(JasperPrint informe) {
+        if (informe.getPages().isEmpty()) {
+            mostrarEstado(InformeInventarioFiltrado.AVISO_SIN_RESULTADOS,
+                    new Color(0x1B, 0x4F, 0x72));
+        } else {
+            instalarVisor(new JRViewer(informe));
+        }
+    }
+    
     private void instalarVisor(JRViewer nuevoVisor) {
         removeAll();
         visorActual = nuevoVisor;

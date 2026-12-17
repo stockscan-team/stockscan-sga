@@ -57,14 +57,22 @@ public class EjemploAbridorInformeStock extends JFrame {
 
         AbridorInformeStock abridor = new AbridorInformeStock(this);
         ver.addActionListener(e -> {
+            FiltrosInventario filtros;
+            try {
+                filtros = new FiltrosInventario(null, null, null,
+                        estados(), true, null, null);
+            } catch (IllegalArgumentException ex) {
+                estado.setText(ex.getMessage());
+                return;
+            }
+
             ver.setEnabled(false);
             estado.setText("Generando informe...");
             abridor.abrir(
                     variasPaginas.isSelected()
-                            ? EjemploInformeStockReposicion.datosVariasPaginas()
-                            : EjemploInformeStockReposicion.datosPrueba(),
-                    new FiltrosInventario(null, null, null,
-                            estados(), true, null, null),
+                    ? EjemploInformeStockReposicion.datosVariasPaginas()
+                    : EjemploInformeStockReposicion.datosPrueba(),
+                    filtros,
                     "Responsable de almacén",
                     () -> {
                         ver.setEnabled(true);
