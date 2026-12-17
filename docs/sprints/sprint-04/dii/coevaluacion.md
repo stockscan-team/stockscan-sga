@@ -14,7 +14,7 @@
 | **Ángel Luis Sánchez** | - | 9 | - | - | **-** |
  
 ## Valoración individual y aportaciones clave
-* **Álvaro López:** 
+* **Álvaro López:** Me he encargado de configurar Maven y revisar las dependencias necesarias para los informes. He preparado informes de prueba con CSV y JDBC, y he implementado el servicio de generación en segundo plano para mantener la interfaz operativa. También he desarrollado los filtros en memoria, los cálculos de productos y unidades, la agrupación de existencias por almacén para los gráficos y la exportación a PDF, con un ejemplo de visualización mediante JasperViewer. He acompañado estas aportaciones con pruebas automatizadas, ejemplos ejecutables y documentación con evidencias. Además, he definido los campos y parámetros para facilitar a mis compañeros la integración de la lógica con la interfaz y las plantillas.
 * **Carmen Monge:** 
 * **Ángel Luis Sánchez:** 
 * **Elena Sáez:** 
