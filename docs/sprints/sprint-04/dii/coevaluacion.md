@@ -8,10 +8,10 @@
 
 | Miembro evaluado | Evalúa: Carmen Monge | Evalúa: Álvaro López | Evalúa: Elena Saez | Evalúa: Angel Luis | Media Final |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Carmen Monge** | 9.5 | 9 | 9.3 | 9.5 | **-** |
-| **Álvaro López** | 9.5 | 9 | 9.5 | 9.5 | **-** |
-| **Elena Sáez** | 4 | 5 | 9 | 4.5 | **-** |
-| **Ángel Luis Sánchez** | 9 | 9 | 9 | 9 | **-** |
+| **Carmen Monge** | 9.5 | 9 | 9.3 | 9.5 | **9,3** |
+| **Álvaro López** | 9.5 | 9 | 9.5 | 9.5 | **9,4** |
+| **Elena Sáez** | 4 | 5 | 9 | 4.5 | **5,6** |
+| **Ángel Luis Sánchez** | 9 | 9 | 9 | 9 | **9** |
 
 ## Valoración individual y aportaciones clave
 * **Álvaro López:** Me he encargado de configurar Maven y revisar las dependencias necesarias para los informes. He preparado informes de prueba con CSV y JDBC, y he implementado el servicio de generación en segundo plano para mantener la interfaz operativa. También he desarrollado los filtros en memoria, los cálculos de productos y unidades, la agrupación de existencias por almacén para los gráficos y la exportación a PDF, con un ejemplo de visualización mediante JasperViewer. He acompañado estas aportaciones con pruebas automatizadas, ejemplos ejecutables y documentación con evidencias. Además, he definido los campos y parámetros para facilitar a mis compañeros la integración de la lógica con la interfaz y las plantillas.
