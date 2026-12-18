@@ -10,7 +10,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Carmen Monge** | 9.5 | 9 | 9.3 | 9.5 | **9,3** |
 | **Álvaro López** | 9.5 | 9 | 9.5 | 9.5 | **9,4** |
-| **Elena Sáez** | 4 | 5 | 9 | 4.5 | **5,6** |
+| **Elena Sáez** | 4 | 5 | 6.5 | 4.5 | **5,6** |
 | **Ángel Luis Sánchez** | 9 | 9 | 9 | 9 | **9** |
 
 ## Valoración individual y aportaciones clave
