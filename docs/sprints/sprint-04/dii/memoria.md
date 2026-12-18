@@ -19,10 +19,10 @@ Elena Sáez · Ángel Luis Sánchez
 
 **Scrum Master:** Ángel Luis Sánchez
 
-**Fecha de edición:** 17 de diciembre de 2026  
+**Fecha de edición:** 18 de diciembre de 2026  
 **Fecha de cierre del sprint:** 18 de diciembre de 2026
 
-**Estado del documento:** en elaboración
+**Estado del documento:** finalizado
 
 </div>
 
