@@ -51,6 +51,14 @@
 		<variableExpression><![CDATA[$F{existencias} == null ? 0L : $F{existencias}.longValue()]]></variableExpression>
 		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
 	</variable>
+        	<variable name="PRODUCTOS_DISTINTOS" class="java.lang.Integer" calculation="DistinctCount">
+		<variableExpression><![CDATA[$F{codigo}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="PRODUCTOS_PAGINA" class="java.lang.Integer" resetType="Page" calculation="DistinctCount">
+		<variableExpression><![CDATA[$F{codigo}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
 	<title>
 		<band height="84" splitType="Prevent">
 			<rectangle>
@@ -228,7 +236,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font size="8" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Productos en esta página: " + $V{PAGE_COUNT}]]></textFieldExpression>
+                                <textFieldExpression><![CDATA["Productos en esta página: " + $V{PRODUCTOS_PAGINA}]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="CutText">
 				<reportElement x="600" y="6" width="160" height="18" forecolor="#66788B" uuid="b9db4b3f-5906-486a-ad7e-c4a7245872e7"/>
@@ -260,7 +268,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font size="11" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Total productos: " + $V{REPORT_COUNT}]]></textFieldExpression>
+                                <textFieldExpression><![CDATA["Total productos: " + $V{PRODUCTOS_DISTINTOS}]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="CutText">
 				<reportElement mode="Opaque" backcolor="#D5F5E3" x="244" y="36" width="230" height="34" forecolor="#1E6B3A" uuid="314bf08d-b514-41a8-96c7-2dbfb6061220"/>
@@ -290,6 +298,13 @@
 				</textElement>
 				<textFieldExpression><![CDATA["Unidades totales en el almacén: " + $V{TOTAL_UNIDADES}]]></textFieldExpression>
 			</textField>
+                        <textField textAdjust="CutText">
+                            <reportElement x="0" y="148" width="474" height="20" forecolor="#66788B" uuid="5d0c7a3e-9b62-4f18-8e47-2c1f6a90b7d4"/>
+                            <textElement textAlignment="Left" verticalAlignment="Middle">
+                                <font size="9" isBold="false"/>
+                            </textElement>
+                            <textFieldExpression><![CDATA["Registros producto / almacén: " + $V{REPORT_COUNT}]]></textFieldExpression>
+                        </textField>
 			<pieChart>
 				<chart isShowLegend="true" evaluationTime="Report" renderType="draw" theme="default">
 					<reportElement x="490" y="4" width="312" height="172" uuid="7b3c5c10-3f35-4852-8ff9-9291cbed50d8"/>

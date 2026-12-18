@@ -149,7 +149,7 @@ class InformeStockReposicionTest {
 
     @Test
     void rechazaFiltrosNoValidosAntesDeGenerar() {
-        LocalDate hoy = LocalDate.now(RELOJ);
+        LocalDate hoy = LocalDate.now(ZONA);
         FiltrosInventario futuro = new FiltrosInventario(null, null, null,
                 null, true, hoy, hoy.plusDays(1));
 
