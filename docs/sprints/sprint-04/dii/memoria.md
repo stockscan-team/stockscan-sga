@@ -44,7 +44,6 @@ Elena Sáez · Ángel Luis Sánchez
   - [2.3. Informes de prueba con CSV y JDBC](#23-informes-de-prueba-con-csv-y-jdbc)
   - [2.4. Servicio de generación en segundo plano](#24-servicio-de-generación-en-segundo-plano)
   - [2.5. Integración de JRViewer y carga de recursos](#25-integración-de-jrviewer-y-carga-de-recursos)
-  - [2.6. Verificación en otro equipo](#26-verificación-en-otro-equipo)
 - [3. Filtrado de informes de inventario](#3-filtrado-de-informes-de-inventario)
   - [3.1. Diseño de los controles](#31-diseño-de-los-controles)
   - [3.2. Parámetros tipados y filtrado en memoria](#32-parámetros-tipados-y-filtrado-en-memoria)
@@ -337,11 +336,22 @@ La configuración antigua de Ant conserva referencias a bibliotecas retiradas y 
 
 **Aportación: Carmen Monge.**
 
-He revisado cómo quedaron las pruebas y la integración continua después de la migración. Las pruebas ya estaban en `StockScanE/src/test/java` con sus paquetes, JUnit Jupiter 5.10.3 con alcance `test` y Maven Surefire 3.5.2 declarado en el POM. Faltaba limitar el tiempo de las pruebas, actualizar el workflow y comprobarlo todo en local y en GitHub Actions.
+**Punto de partida**
+
+He revisado cómo quedaron las pruebas y la integración continua después de las tareas de mis compañeros (apartados 1.2 a 1.4).
+
+| Elemento | Situación |
+|---|---|
+| Pruebas | En `StockScanE/src/test/java`, con los mismos paquetes |
+| JUnit Jupiter | 5.10.3, con alcance `test` |
+| Maven Surefire | 3.5.2, ya declarado en `StockScanE/pom.xml` |
+| Workflow | `pruebas-stockscan.yml` ya llamaba a Maven en lugar de a Ant |
+
+Faltaba poner un límite de tiempo a las pruebas en local, actualizar las acciones del workflow y comprobar el conjunto en local y en GitHub Actions.
 
 **Configuración de Maven Surefire**
 
-Surefire ejecuta las pruebas de JUnit 5 en la fase `test` y detecta JUnit Jupiter por la dependencia, así que ya no hace falta el JAR de JUnit Platform Console que se usaba con Ant.
+Surefire ejecuta las pruebas de JUnit 5 en la fase `test`. Detecta JUnit Jupiter por la dependencia del `pom.xml`, así que ya no hace falta el JAR de JUnit Platform Console que se usaba con Ant.
 
 ```xml
 <configuration>
@@ -351,55 +361,98 @@ Surefire ejecuta las pruebas de JUnit 5 en la fase `test` y detecta JUnit Jupite
 ```
 
 - `failIfNoTests`: la construcción falla si no se encuentra ninguna prueba.
-- `forkedProcessTimeoutInSeconds`: si las pruebas tardan más de 180 segundos, Surefire las detiene. Así una ventana de Swing bloqueada no deja Maven esperando.
+- `forkedProcessTimeoutInSeconds`: si las pruebas tardan más de 180 segundos, Surefire las detiene y la construcción falla. Así una ventana de Swing bloqueada no deja Maven esperando, tampoco en local.
 
-![Configuración de Surefire en el pom.xml](https://github.com/user-attachments/assets/2701f796-43a4-4438-a377-30766d6ce3cd)
+**Evidencia:** configuración de Surefire en el `pom.xml`.
+
+![configuración de Surefire en el pom.xml](https://github.com/user-attachments/assets/2701f796-43a4-4438-a377-30766d6ce3cd)
 
 **Pruebas conservadas y ejecución local**
 
-He ejecutado `mvn clean verify` desde el POM raíz en NetBeans:
+He ejecutado desde el POM raíz, en NetBeans, `mvn clean verify`:
 
 | Clase | Pruebas | Fallos | Errores | Omitidas |
-|---|---:|---:|---:|---:|
+|---|---|---|---|---|
 | `VisorInformePanelTest` | 3 | 0 | 0 | 0 |
 | `StockScanTest` | 6 | 0 | 0 | 0 |
 | `ServicioInformeInventarioTest` | 8 | 0 | 0 | 0 |
 | `FiltroInventarioTest` | 14 | 0 | 0 | 0 |
 | **Total** | **31** | **0** | **0** | **0** |
 
-Las nueve pruebas anteriores a la migración se conservan todas; las otras 22 se añadieron después. No he eliminado ni desactivado ninguna. `integraJRViewerAlMostrarJasperPrint` se omite si el equipo no tiene pantalla, por eso compruebo que haya 0 omitidas y no solo 0 fallos. Los cuatro programas con `main` se ejecutan a mano y Surefire no los cuenta.
+**Resultado**: BUILD SUCCESS.
 
-![Resumen de las 31 pruebas y BUILD SUCCESS](https://github.com/user-attachments/assets/e5c4294f-ca90-4ece-b345-85cf535ec0ed)
+Las nueve pruebas que había antes de la migración son las de `VisorInformePanelTest` y `StockScanTest`, y se conservan todas. Las otras 22 se han añadido después. No he eliminado ni desactivado ninguna.
+
+`integraJRViewerAlMostrarJasperPrint` se omite si el equipo no tiene pantalla. Por eso compruebo que haya 0 omitidas, y no solo 0 fallos.
+
+`PruebaBasePanel`, `PruebaNotificacion`, `PruebaFeedbackIntegrado` y `PruebaFeedbackVisual` son programas con `main` que se ejecutan a mano. Surefire no los cuenta como pruebas.
+
+El mensaje del analizador XML sobre el elemento `invalido` es normal: una prueba usa a propósito una plantilla incorrecta.
+
+**Evidencia:** resumen de las 31 pruebas y BUILD SUCCESS en NetBeans.
+
+![resumen de las 31 pruebas y BUILD SUCCESS en NetBeans](https://github.com/user-attachments/assets/e5c4294f-ca90-4ece-b345-85cf535ec0ed)
 
 **Workflow de GitHub Actions**
+
+El archivo es `.github/workflows/pruebas-stockscan.yml`.
 
 | Antes (Ant) | Ahora (Maven) |
 |---|---|
 | `ant -f StockScanE/build.xml test` | `mvn -B -ntp -f pom.xml clean verify` |
 | Resultados en `StockScanE/build/test/results` | Resultados en `target/surefire-reports` de cada módulo |
 
-Se mantienen Java 21 (Temurin), Xvfb mediante `xvfb-run`, el límite de 5 minutos del paso de pruebas y la publicación de los XML en el artefacto `resultados-junit` también cuando falla una prueba. He añadido `cache: maven`, `if-no-files-found: error` y he actualizado `checkout`, `setup-java` y `upload-artifact` a versiones preparadas para Node 24.
+Se mantiene:
 
-| Comprobación en GitHub Actions | Resultado |
+- **Java 21** (Temurin).
+- **Xvfb:** `xvfb-run` crea una pantalla virtual para que las pruebas de Swing se ejecuten en el servidor, que no tiene pantalla.
+- **Límite de tiempo:** 5 minutos para el paso de pruebas. Surefire corta antes, a los 3 minutos, y el error queda explicado en el registro.
+- **Publicación de resultados:** los XML de JUnit se guardan en el artefacto `resultados-junit`, también cuando falla una prueba (`if: always()`).
+
+He cambiado:
+
+- `cache: maven`, para no descargar todas las dependencias en cada ejecución.
+- `if-no-files-found: error`, para que el workflow avise si no se genera ningún resultado.
+- `checkout`, `setup-java` y `upload-artifact` a versiones preparadas para Node 24, porque GitHub ha retirado Node 20 de sus servidores.
+
+**Verificación en GitHub Actions**
+
+| Comprobación | Resultado |
 |---|---|
-| Paso «Ejecutar las pruebas JUnit 5» | `BUILD SUCCESS` |
+| Paso «Ejecutar las pruebas JUnit 5» | BUILD SUCCESS |
 | Pruebas ejecutadas | 31, con 0 fallos, 0 errores y 0 omitidas |
 | Bloqueos de las pruebas gráficas | Ninguno |
 | Artefacto `resultados-junit` | Disponible, con 4 archivos XML |
 
-Ejecución: <https://github.com/stockscan-team/stockscan-sga/actions/runs/49931627965>
+**Ejecución**: <https://github.com/stockscan-team/stockscan-sga/actions/runs/49931627965>
 
-![Ejecución correcta en GitHub Actions](https://github.com/user-attachments/assets/063a2658-8080-44ba-91b9-37ebc622810b)
+**Evidencia:** ejecución correcta y resumen de las pruebas en GitHub Actions.
 
-![Artefacto resultados-junit](https://github.com/user-attachments/assets/05e1a23c-b186-4f28-87ec-3ba360604a02)
+![ejecución correcta y resumen de las pruebas en GitHub Actions](https://github.com/user-attachments/assets/063a2658-8080-44ba-91b9-37ebc622810b)
+
+**Evidencia:** artefacto `resultados-junit`.
+
+![artefacto resultados-junit](https://github.com/user-attachments/assets/05e1a23c-b186-4f28-87ec-3ba360604a02)
+
+**Resultado**
+
+- [x] Las nueve pruebas originales se ejecutan correctamente, junto con las 22 añadidas después.
+- [x] No se ha eliminado ni desactivado ninguna prueba.
+- [x] GitHub Actions completa la ejecución correctamente con Maven.
+- [x] Los resultados de las pruebas quedan disponibles en `resultados-junit`.
+- [x] Las pruebas gráficas no provocan bloqueos.
 
 Las pruebas de desarrollo que se añadieron después a filtros, totales, agrupación, PDF, gráfico y plantillas se describen en sus respectivos apartados.
+
+**Documentación:** issue [#128](https://github.com/stockscan-team/stockscan-dii/issues/128).
 
 ### 1.6. Generación del JAR y JavaDoc
 
 **Aportación: Carmen Monge.**
 
-Con Ant el proyecto generaba tres resultados. Los he trasladado a Maven así:
+**Punto de partida**
+
+Con Ant, el proyecto generaba tres resultados. Se han trasladado a Maven así:
 
 | Con Ant | Con Maven |
 |---|---|
@@ -411,11 +464,31 @@ Todo se genera con una sola orden desde el POM raíz: `mvn clean install`.
 
 **Componente reutilizable**
 
-Al preparar el JAR vi que `BasePanel`, `ComponenteStockScan`, `StockScanEvent` y `StockScanListener` estaban duplicadas en `stockscan-componente` y en `StockScanE`, y que se había perdido la dependencia del componente. He borrado las cuatro copias de `StockScanE` (eran idénticas) y he vuelto a declarar `com.stockscan:stockscan-componente:1.0.0` en `StockScanE/pom.xml`.
+Al preparar el JAR he visto que `BasePanel`, `ComponenteStockScan`, `StockScanEvent` y `StockScanListener` estaban duplicadas: en `stockscan-componente` y en `StockScanE`. Las copias volvieron a entrar en la aplicación con la subida del proyecto del 16 de diciembre, en la que también se perdió la dependencia del componente.
 
-**JAR de la aplicación y distribución**
+Lo he corregido:
 
-He configurado `maven-jar-plugin` con la clase principal `com.stockscan.view.pages.Login` (con Ant era `StockPanel`) y un manifiesto que busca las librerías en `lib/` con rutas relativas. `maven-assembly-plugin` crea `StockScanE-distribucion.zip`:
+- He borrado las cuatro copias de `StockScanE`. Eran idénticas a las del componente.
+- He vuelto a declarar la dependencia en `StockScanE/pom.xml`:
+
+```xml
+<dependency>
+    <groupId>com.stockscan</groupId>
+    <artifactId>stockscan-componente</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+El componente se genera en `stockscan-componente-1.0.0.jar`. Conserva el nombre, la versión y los datos del manifiesto que tenía con Ant.
+
+**JAR de la aplicación y dependencias**
+
+Se ha configurado `maven-jar-plugin` en `StockScanE/pom.xml`:
+
+- **Clase principal:** `com.stockscan.view.pages.Login`, la misma que se ejecuta desde NetBeans. Con Ant era `StockPanel`.
+- **Dependencias:** el manifiesto busca las librerías en la carpeta `lib`, con rutas relativas. No hay rutas de ningún equipo.
+
+Para repartir la aplicación, `maven-assembly-plugin` crea `StockScanE-distribucion.zip` con esta estructura:
 
 ```text
 StockScan-SGA/
@@ -426,36 +499,84 @@ StockScan-SGA/
     └── resto de dependencias
 ```
 
-Las librerías van en `lib/` y no dentro de un único JAR, para que no se mezclen los archivos de configuración que JasperReports lee de cada librería. JUnit no se incluye.
+Las librerías van en `lib`, como con Ant, y no dentro de un único JAR. Así no se mezclan los archivos de configuración que JasperReports lee de cada librería. JUnit no se incluye porque solo se usa en las pruebas.
 
 **JavaDoc**
 
+`maven-javadoc-plugin` genera el JavaDoc de cada módulo al empaquetar:
+
 | Módulo | Comprobación |
 |---|---|
-| `stockscan-componente` | `doclint` completo y `-Werror`, igual que con Ant |
+| `stockscan-componente` | `doclint` completo y `-Werror`, igual que con Ant: cualquier aviso detiene la construcción |
 | `StockScanE` | `doclint` completo: los errores detienen la construcción y los avisos no |
 
-En `StockScanE` no he puesto `-Werror` porque las clases nuevas de `com.stockscan.service` producían 56 avisos de documentación incompleta. Queda pendiente completarlos y activar `-Werror`.
+En `StockScanE` no se ha puesto `-Werror` porque las clases nuevas de informes y filtros (`com.stockscan.service`) tienen documentación incompleta y producen 56 avisos. El JavaDoc se genera, pero queda pendiente completar esos comentarios y activar después `-Werror`.
 
-**Construcción y verificación**
+**Evidencias:** configuración de los plugins en `StockScanE/pom.xml`.
+
+![Configuración de los plugins en StockScanE/pom.xml (1)](https://github.com/user-attachments/assets/dabf8f99-4408-408d-b9c1-7e3a927cbfd3)
+
+![Configuración de los plugins en StockScanE/pom.xml (2)](https://github.com/user-attachments/assets/9504f0f0-3a7e-4a26-b95b-3dab360fe5e7)
+
+![Configuración de los plugins en StockScanE/pom.xml (3)](https://github.com/user-attachments/assets/25899054-a22b-423c-8ab5-0087e82fc8a1)
+
+**Construcción**
+
+Se ha ejecutado `clean install` desde el POM raíz, en NetBeans.
+
+| Comprobación | Resultado |
+|---|---|
+| `stockscan-componente` | SUCCESS |
+| **StockScan SGA** | SUCCESS |
+| `stockscan-conjunto` | SUCCESS |
+| **Pruebas JUnit** | 31, con 0 fallos, 0 errores y 0 omitidas |
+| **Resultado final** | BUILD SUCCESS |
+
+**Evidencias:** resumen de los tres proyectos y BUILD SUCCESS.
+
+![Test 31, con 0 fallos, 0 errores y 0 omitidas](https://github.com/user-attachments/assets/1bb0a180-9b4f-4547-a26e-bd90892c530b)
+
+![tres SUCCESS y BUILD SUCCESS](https://github.com/user-attachments/assets/0cb6caed-ccff-4016-a6aa-6c56b2334602)
+
+**Verificación de los archivos generados**
 
 | ID | Comprobación | Resultado |
 |---|---|---|
-| — | `clean install` desde el POM raíz | `BUILD SUCCESS` en los tres proyectos; 31 pruebas sin fallos |
 | JAR-01 | El ZIP contiene `StockScanE.jar` y la carpeta `lib` | Correcto |
-| JAR-02 | `java -jar StockScanE.jar` desde una carpeta fuera del proyecto | Se abre la pantalla de acceso |
+| JAR-02 | La aplicación se abre con `java -jar StockScanE.jar` desde una carpeta fuera del proyecto | Se abre la pantalla de acceso |
 | JAR-03 | El logotipo se carga desde el JAR | Correcto |
 | JAR-04 | `lib` contiene `stockscan-componente-1.0.0.jar` | Correcto |
-| JAR-05 | `PruebaBasePanel` con el componente como dependencia | PRUEBAS DE BASEPANEL COMPLETADAS |
-| DOC-01 / DOC-02 | JavaDoc de la aplicación y del componente en el navegador | Correcto |
+| JAR-05 | `PruebaBasePanel`, usando el componente como dependencia | PRUEBAS DE BASEPANEL COMPLETADAS |
+| DOC-01 | El JavaDoc de la aplicación se abre en el navegador | Correcto |
+| DOC-02 | El JavaDoc del componente se abre en el navegador | Correcto |
 
-![Aplicación abierta desde el ZIP descomprimido](https://github.com/user-attachments/assets/0bd52a1c-c3ca-49f7-acbe-718d8ae9b02c)
+**Evidencia:** aplicación abierta desde el ZIP descomprimido.
 
-![JavaDoc de StockScanE](https://github.com/user-attachments/assets/cf923ad7-ec91-4ac0-9269-477b9cd79c6c)
+![terminal con ventana de login](https://github.com/user-attachments/assets/0bd52a1c-c3ca-49f7-acbe-718d8ae9b02c)
 
-El procedimiento está documentado en `docs/maven/compilacion-distribucion.md`. GitHub Actions ejecuta la misma construcción: <https://github.com/stockscan-team/stockscan-sga/actions/runs/49948957274>
+**Evidencia:** JavaDoc de la aplicación en el navegador.
+
+![index apidoc StockScanE](https://github.com/user-attachments/assets/cf923ad7-ec91-4ac0-9269-477b9cd79c6c)
+
+![index apidoc stockscan-componente](https://github.com/user-attachments/assets/93b4a6ff-14e1-4a62-83c9-3f0968214d3a)
+
+**Procedimiento de compilación y distribución**
+
+Está documentado en `docs/maven/compilacion-distribucion.md`: requisitos, orden de compilación, archivos que se generan e instalación en otro equipo.
+
+**Resultado**
+
+- [x] Maven genera el JAR distribuible de la aplicación.
+- [x] La aplicación se ejecuta desde el paquete generado.
+- [x] El componente reutilizable conserva su funcionalidad.
+- [x] El JavaDoc se genera correctamente.
+- [x] El procedimiento de compilación y distribución está documentado.
+
+GitHub Actions ejecuta la misma construcción: <https://github.com/stockscan-team/stockscan-sga/actions/runs/49948957274>
 
 La pantalla de acceso todavía no da paso al resto de pantallas, que de momento se abren por separado. No es un efecto de la migración.
+
+**Documentación:** issue [#129](https://github.com/stockscan-team/stockscan-dii/issues/129).
 
 ### 1.7. Verificación tras la migración
 
@@ -467,37 +588,134 @@ Estas comprobaciones no sustituyen la revisión de todas las pantallas, la distr
 
 **Aportación: Carmen Monge.**
 
-He realizado la verificación sobre `main`, con las tareas de JUnit/GitHub Actions y JAR/JavaDoc ya incorporadas.
+**Versión comprobada**
+
+La verificación se ha realizado sobre `main`, con las tareas de JUnit 5 y GitHub Actions (apartado 1.5) y de JAR y JavaDoc (apartado 1.6) ya incorporadas.
 
 | Comprobación | Resultado |
 |---|---|
 | Apertura en NetBeans como proyecto Maven | Correcta |
-| `clean install` desde el POM raíz | `BUILD SUCCESS` |
+| `clean install` desde el POM raíz | BUILD SUCCESS |
 | Pruebas JUnit | 31, con 0 fallos, 0 errores y 0 omitidas |
 | Ejecución desde NetBeans | Se abre la pantalla de acceso |
 
-![BUILD SUCCESS y aplicación abierta desde NetBeans](https://github.com/user-attachments/assets/7ceb819d-d171-461e-ba54-6d4ffa4fe7ee)
+**Evidencia:** BUILD SUCCESS y aplicación abierta desde NetBeans.
 
-He abierto las diez pantallas una por una (`Login`, `DashboardPanel`, `StockPanel`, `MapaAlmacenPanel`, `TrazabilidadPanel`, `EtiquetasPanel`, `AlertasPanel`, `EquipoPanel`, `AgendaPanel` y `ChatPanel`) y todas se ven correctamente, con los iconos del menú y el logotipo (salvo `Login`, que no tiene menú, y `AgendaPanel`, que no incluye logotipo).
+![pantalla login tras ejecutar StockScan SGA](https://github.com/user-attachments/assets/7ceb819d-d171-461e-ba54-6d4ffa4fe7ee)
 
-También he comparado en Git la última versión con Ant (`1ce4491`) con la actual:
+**Interfaces gráficas, imágenes y recursos**
+
+Se han abierto las diez pantallas desde NetBeans, una por una.
+
+| ID | Pantalla | Qué se ve | Resultado |
+|---|---|---|---|
+| PAN-01 | `Login` | Acceso, con el logotipo y los dos campos | Correcto |
+| PAN-02 | `DashboardPanel` | Panel de control, con los cuatro indicadores | Correcto |
+| PAN-03 | `StockPanel` | Stock, con la tabla de productos | Correcto |
+| PAN-04 | `MapaAlmacenPanel` | Mapa del almacén, con las estanterías en colores | Correcto |
+| PAN-05 | `TrazabilidadPanel` | Trazabilidad, con el historial de movimientos | Correcto |
+| PAN-06 | `EtiquetasPanel` | Generador de etiquetas, con dos etiquetas | Correcto |
+| PAN-07 | `AlertasPanel` | Alertas de stock, con dos avisos | Correcto |
+| PAN-08 | `EquipoPanel` | Gestión de equipo, con la tabla de miembros | Correcto |
+| PAN-09 | `AgendaPanel` | Agenda y turnos, con los días de la semana | Correcto |
+| PAN-10 | `ChatPanel` | Chat, con los canales y mensajes directos | Correcto |
+
+En todas se cargan los iconos del menú y el logotipo, salvo en `Login`, que no tiene menú, y en `AgendaPanel`, que no incluye logotipo.
+
+También se ha comparado en Git la última versión con Ant (`1ce4491`) con la actual mediante este comando:
 
 ```bash
 git diff --stat 1ce4491 origin/main -- StockScanE/src/main/java/com/stockscan/view/pages StockScanE/src/main/resources
 ```
 
-El código de las pantallas, los `.form` y las 19 imágenes son idénticos.
+El código de las pantallas, los archivos `.form` y las 19 imágenes son idénticos.
 
-![Comparación con la versión Ant](https://github.com/user-attachments/assets/978ed278-29fa-40a5-b87c-9459c835f67d)
+**Evidencias:** capturas de las pantallas.
 
-Con `stockscan-componente` como dependencia de Maven, `PruebaFeedbackIntegrado` termina con «PRUEBAS DE FEEDBACK COMPLETADAS» y `PruebaFeedbackVisual` supera las cinco comprobaciones manuales (COM-01 a COM-05).
+![salida comando comparativa](https://github.com/user-attachments/assets/978ed278-29fa-40a5-b87c-9459c835f67d)
 
-**Pendiente de incorporar** (la tarea 4.0.7 sigue abierta):
+![Login](https://github.com/user-attachments/assets/888a7941-277e-45d2-a9d1-bbe9706dd37e)
 
-- Verificación de la visualización de informes mediante JRViewer tras la migración.
-- Ejecución del JAR en otro equipo.
-- Retirada de la configuración antigua de Ant una vez validada la migración.
-- Documentación final de los resultados de la migración.
+![DashboardPanel](https://github.com/user-attachments/assets/6b8288d2-c43e-4da8-a4df-2bd867f9f78e)
+
+![StockPanel](https://github.com/user-attachments/assets/675929d5-bae7-41d1-b30d-8393f6e51fa9)
+
+![MapaAlmacenPanel](https://github.com/user-attachments/assets/d3ed6b74-a4f6-450a-a291-37ab487c8fa6)
+
+![TrazabilidadPanel](https://github.com/user-attachments/assets/016d2657-290c-49d0-a760-64a8539b1c25)
+
+![EtiquetasPanel](https://github.com/user-attachments/assets/2b8f0a1e-1c32-45d2-a68d-e181e73000c0)
+
+![AlertasPanel](https://github.com/user-attachments/assets/b6a5ea6e-20ea-4292-8609-8923ebdfab2e)
+
+![EquipoPanel](https://github.com/user-attachments/assets/aa78cfd8-b654-4a1f-bc14-09177cd677dc)
+
+![AgendaPanel](https://github.com/user-attachments/assets/a473ce06-9858-4b3f-b0e0-ba767b89ea4e)
+
+![ChatPanel](https://github.com/user-attachments/assets/a0cb73bd-c4ad-472d-928f-d2425d9f7e58)
+
+**Componentes reutilizables**
+
+Se han repetido las comprobaciones con `stockscan-componente` como dependencia de Maven, sin copias de sus clases en la aplicación.
+
+`PruebaFeedbackIntegrado`: PRUEBAS DE FEEDBACK COMPLETADAS.
+
+`PruebaFeedbackVisual`:
+
+| ID | Acción | Resultado |
+|---|---|---|
+| COM-01 | Pulsar y soltar dentro del botón | El contador aumenta una vez |
+| COM-02 | Pulsar dentro y soltar fuera | El contador no aumenta |
+| COM-03 | Deshabilitar e intentar activar | El contador no aumenta |
+| COM-04 | Habilitar y volver a activar | Recupera el funcionamiento |
+| COM-05 | Enfocar con Tab y activar con Espacio | El contador aumenta una vez |
+
+**Evidencia:** salida de `PruebaFeedbackIntegrado`.
+
+![PRUEBAS DE FEEDBACK COMPLETADAS](https://github.com/user-attachments/assets/f5fd7170-ac48-40c1-8748-78acae1378f2)
+
+**Evidencia:** ventana de `PruebaFeedbackVisual`.
+
+https://github.com/user-attachments/assets/901615dd-ff0b-45a6-a0b9-31978d9d22bd
+
+**Visualización de informes con JRViewer**
+
+Se ha ejecutado `EjemploInforme`, que genera un informe de inventario con datos de prueba y lo muestra en JRViewer.
+
+| ID | Comprobación | Resultado |
+|---|---|---|
+| INF-01 | Generar el informe de inventario | Se muestra en JRViewer con 5 filas y 213 unidades en total |
+| INF-02 | Usar el zoom del visor | El informe cambia de tamaño |
+| INF-03 | Generar el informe sin registros | Aparece «No hay registros para mostrar.» |
+| INF-04 | Pulsar «Comprobar respuesta» | El contador aumenta y la ventana responde |
+
+**Evidencia:** informe generado en JRViewer.
+
+![informe generado](https://github.com/user-attachments/assets/e20bf9a9-ccea-4203-8759-ae73ab79310e)
+
+**Limpieza del archivo .gitignore**
+
+Quedaban en el `.gitignore` de la raíz las rutas de Ant (`build`, `dist` y `nbproject/private`). Se han sustituido por `target/`, la carpeta que genera Maven.
+
+**Incidencias encontradas**
+
+No he encontrado fallos provocados por la migración. Estos detalles ya estaban en la versión con Ant y quedan anotados para más adelante:
+
+- Los títulos de las ventanas muestran nombres internos, por ejemplo «StockScan SGA · jButton1» en la pantalla de acceso.
+- La pantalla de acceso no da paso al resto de pantallas.
+- `AgendaPanel` muestra el nombre StockScan, pero no el logotipo.
+
+**Resultado**
+
+- [x] La aplicación conserva las funcionalidades anteriores.
+- [x] Las interfaces se visualizan correctamente.
+- [x] El visor de informes funciona correctamente.
+- [x] No se detectan regresiones provocadas por la migración.
+- [x] La migración queda documentada y validada.
+
+**Documentación:** issue [#130](https://github.com/stockscan-team/stockscan-dii/issues/130) y documento `docs/maven/verificacion-migracion.md`.
+
+**Ejecución en GitHub Actions**: <https://github.com/stockscan-team/stockscan-sga/actions/runs/50138731729>
 
 ---
 
@@ -733,26 +951,6 @@ He preparado los servicios y ejemplos para que puedan recibir la plantilla desde
 **Documentación:** issue [#104](https://github.com/stockscan-team/stockscan-dii/issues/104).
 
 **Evidencia:** pendiente de añadir captura del informe dentro de `VisorInformePanel` y del resultado de `VisorInformePanelTest`.
-
-### 2.6. Verificación en otro equipo
-
-**Aportación: Carmen Monge.**
-
-He preparado el plan de verificación, dividido en cinco categorías con 22 comprobaciones:
-
-| Categoría | Comprobaciones |
-|---|---|
-| A. Ejecución en otro equipo | P01–P04: arranque, dependencias de JasperReports, acceso a informes y ausencia de configuraciones locales. |
-| B. Carga de recursos | P05–P08: plantilla, otros recursos, uso de `getResourceAsStream()` y ausencia de rutas absolutas. |
-| C. Generación y contenido | P09–P14: productos, existencias, bandas, inventario vacío y formato de valores. |
-| D. Visualización e integración | P15–P18: apertura desde StockScan, JRViewer, navegación entre páginas y maquetación. |
-| E. Rendimiento y concurrencia | P19–P22: la interfaz sigue respondiendo y los errores se gestionan sin bloquear. |
-
-También he preparado una guía de siete pasos (preparar el equipo, ejecutar StockScan, generar el informe, verificar contenido, visualización y segundo plano, y registrar resultados) y una plantilla de registro.
-
-**Pendiente de incorporar:** el entorno utilizado, los resultados de P01–P22 y las evidencias de portabilidad (la tarea sigue abierta, issue [#105](https://github.com/stockscan-team/stockscan-dii/issues/105)).
-
-Como dato relacionado, la ejecución desde la carpeta de la distribución, fuera de NetBeans, la comprobó Ángel en su equipo en la tarea de empaquetado (apartado 6.3), pero eso no sustituye la prueba en otro equipo.
 
 ---
 
@@ -1057,11 +1255,155 @@ He creado `InformeInventarioFiltradoTest` con 8 pruebas JUnit 5:
 
 ### 3.4. Verificación de los filtros
 
-La validación independiente de filtros, selecciones vacías y resultados corresponde a Carmen.
+**Aportación: Carmen Monge.**
 
-Las pruebas de los apartados 3.2 y 3.3 son comprobaciones de desarrollo.
+Las pruebas de los apartados 3.2 y 3.3 son comprobaciones de desarrollo. Aquí se recoge la validación independiente.
 
-**Pendiente de incorporar:** documentación y evidencias de Carmen (issue [#109](https://github.com/stockscan-team/stockscan-dii/issues/109), todavía abierta y sin documentación).
+**Alcance de la validación**
+
+Se han validado los filtros del informe de inventario implementados por Álvaro (`FiltrosInventario` y `FiltroInventario`, apartado 3.2) y conectados por Ángel (`InformeInventarioFiltrado`, apartado 3.3).
+
+Se han utilizado los seis registros de `EjemploFiltrosInventario`, sin conexión a SQLite:
+
+| Código | Almacén | Ubicación | Categoría | Activo | Estado |
+|---|---|---|---|---|---|
+| PR-001 | Principal | 11 | 1 | Sí | NORMAL |
+| PR-002 | Principal | 12 | 2 | Sí | BAJO |
+| PR-003 | Principal | 11 | 2 | Sí | AGOTADO |
+| PR-004 | Secundario | 21 | 2 | Sí | BAJO |
+| PR-005 | Principal | 11 | 2 | No | BAJO |
+| PR-006 | Principal | 12 | 1 | Sí | BAJO |
+
+**Ventana de prueba**
+
+El panel definitivo de filtros todavía no está en la aplicación. Para poder validar los filtros de forma visual se ha creado `EjemploFiltrosInforme`, una ventana con:
+
+- Desplegables de almacén y categoría.
+- Casillas de estado: Normal, Bajo mínimo y Agotado.
+- Casilla «Incluir inactivos».
+- Botones Limpiar y Aplicar.
+- El visor `VisorInformePanel`, que muestra el informe filtrado.
+
+Se ha añadido la opción «Almacén sin registros» (identificador 99) para provocar una consulta sin resultados.
+
+**Incidencias detectadas**
+
+| Nº | Prueba | Resultado esperado | Resultado obtenido |
+|---|---|---|---|
+| I1 | Desmarcar todos los estados en `EjemploAbridorInformeStock` y pulsar «Ver informe» | Mensaje «Selecciona al menos un estado del stock.» | Excepción `IllegalArgumentException` sin capturar. El botón queda deshabilitado y no se puede volver a filtrar. |
+| I2 | Aplicar filtros sin coincidencias en `VisorInformePanel` | Aviso «No hay productos que cumplan los filtros seleccionados…» definido en el diseño | Diálogo genérico de JasperReports, que no explica al usuario qué ocurre. |
+
+**Evidencias:** Selección vacía antes de la corrección.
+
+![Mensaje de carga infinito](https://github.com/user-attachments/assets/cd090e8a-0960-456b-a954-82318811035b)
+
+![Excepción mínimo un stock](https://github.com/user-attachments/assets/c0b7a5dd-b419-4d7f-b495-08251e041cf8)
+
+**Evidencia:** Consulta sin resultados antes de la corrección.
+
+![Alerta documento sin páginas](https://github.com/user-attachments/assets/5f594b90-9c06-43bf-95dc-354b63f1ff40)
+
+**Correcciones realizadas**
+
+- I1, selección vacía de estados (`EjemploAbridorInformeStock`): los filtros se crean antes de deshabilitar el botón. Si la selección no es válida, se muestra el mensaje en la ventana y el botón sigue activo, por lo que el usuario puede corregir los filtros y volver a intentarlo.
+
+- I2, aviso sin resultados (`VisorInformePanel`): he añadido el método `mostrarResultado()`. Si el informe no tiene páginas, el visor muestra `AVISO_SIN_RESULTADOS`. Si tiene páginas, abre el `JRViewer` como hasta ahora.
+
+**Pruebas automatizadas**
+
+Se han creado 14 pruebas JUnit 5 repartidas en dos clases.
+
+**ValidacionFiltrosInformeTest (10 pruebas)**
+
+| Comprobación | Prueba |
+|---|---|
+| Cada estado devuelve solo sus productos | `cadaEstadoDevuelveSoloSusProductos` |
+| El informe imprime las mismas filas que devuelve el filtro | `elInformeImprimeLasMismasFilasQueElFiltro` |
+| Sin filtros se imprimen los seis registros | `sinFiltrosElInformeImprimeTodosLosRegistros` |
+| Las selecciones vacías no restringen | `lasSeleccionesVaciasNoRestringen` |
+| Las selecciones incompletas se rechazan con un mensaje claro | `lasSeleccionesIncompletasSeRechazanConUnMensaje` |
+| Todos los filtros a la vez devuelven solo la coincidencia | `todosLosFiltrosALaVezDevuelvenSoloLaCoincidencia` |
+| 728 combinaciones de filtros sin excepciones | `cualquierCombinacionFuncionaSinExcepciones` |
+| Cuatro consultas sin resultados sin excepciones | `lasConsultasSinResultadosNoLanzanExcepciones` |
+| Un inventario vacío no provoca errores | `unInventarioVacioNoLanzaExcepciones` |
+| Los filtros se modifican y se aplican de nuevo | `losFiltrosSePuedenModificarYAplicarDeNuevo` |
+
+**AvisoFiltrosInformeTest (4 pruebas)**
+
+| Comprobación | Prueba |
+|---|---|
+| El visor muestra el aviso y permite volver a filtrar | `elVisorMuestraElAvisoYSePuedeVolverAFiltrar` |
+| Un informe sin páginas muestra el aviso | `unInformeSinPaginasMuestraElAviso` |
+| Sin estados marcados, el informe de stock avisa y no se bloquea | `sinEstadosMarcadosElInformeDeStockAvisaYNoSeBloquea` |
+| Sin estados marcados, el informe de inventario avisa y no se bloquea | `sinEstadosMarcadosElInformeDeInventarioAvisaYNoSeBloquea` |
+
+Al ejecutar todas las pruebas en Windows fallaba `lasRutasConMayusculasDistintasNoSeEncuentran`, de `PlantillasInformeTest`. La prueba espera que una ruta con mayúsculas distintas no se encuentre, pero Windows no distingue mayúsculas en los nombres de archivo. No está relacionada con los filtros. Se ha limitado con `@DisabledOnOs` para que se omita en Windows y macOS y se siga ejecutando en GitHub Actions, que usa Linux.
+
+**Resultado en Windows:** 128 pruebas, 0 fallos, 0 errores y 1 omitida (114 anteriores y 14 nuevas).
+
+**Evidencia:** Resultado de las pruebas automatizadas.
+
+![Resultado de las pruebas automatizadas](https://github.com/user-attachments/assets/17d78113-bf0b-4564-b87d-5b4579120788)
+
+**Validación manual**
+
+Se han realizado los casos, seguidos, en `EjemploFiltrosInforme`, sin cerrar la ventana:
+
+| Caso | Filtros aplicados | Resultado observado |
+|---|---|---|
+| 1 | Ningún filtro, incluidos los inactivos | 6 registros |
+| 2 | Limpiar y aplicar los valores por defecto | 5 registros, PR-005 no aparece porque está inactivo |
+| 3 | Principal, categoría 2, Bajo mínimo y Agotado | PR-002 y PR-003 |
+| 4 | Almacén sin registros | Aviso «No hay productos que cumplan los filtros seleccionados…» |
+| 5 | Ningún estado marcado | Mensaje «Selecciona al menos un estado del stock.» |
+| 6 | Limpiar y aplicar de nuevo | 5 registros, la ventana sigue funcionando |
+
+**Evidencia:** Informe sin filtros.
+
+![caso1](https://github.com/user-attachments/assets/62ab77d8-920a-4275-9406-2e1629cf68d0)
+
+**Evidencia:** Combinación de filtros.
+
+![caso3](https://github.com/user-attachments/assets/866a776e-dfa2-4000-a9e3-15bb4b6c934f)
+
+**Evidencia:** Aviso de consulta sin resultados.
+
+![caso4](https://github.com/user-attachments/assets/e801de92-8a18-4b35-8e35-7df0dcf7fd17)
+
+**Evidencia:** Selección vacía de estados.
+
+![caso5](https://github.com/user-attachments/assets/2bb48aaf-0cb9-4873-b5cc-5a3bb1e05c5d)
+
+**Resultado de la validación**
+
+| Criterio de aceptación | Resultado | Comprobación |
+|---|---|---|
+| Los resultados corresponden a los filtros seleccionados | Correcto | Pruebas y caso 3 |
+| Sin filtros se muestran todos los registros | Correcto | Pruebas y caso 1 |
+| Las selecciones vacías no provocan errores | Correcto tras corregir I1 | Pruebas y caso 5 |
+| La combinación de filtros devuelve lo esperado | Correcto | 728 combinaciones y caso 3 |
+| Se muestra un aviso cuando no hay resultados | Correcto tras corregir I2 | Pruebas y caso 4 |
+| Las consultas sin resultados no provocan excepciones | Correcto | Pruebas y caso 4 |
+| La aplicación funciona con cualquier combinación | Correcto | 728 combinaciones y caso 6 |
+
+**Observaciones**
+
+- La validación se ha hecho con datos en memoria y ventanas de prueba. Habrá que repetir los casos manuales cuando el panel definitivo esté integrado en la aplicación.
+- Las fechas se validan y llegan al informe, pero no filtran registros. Mientras sea así, la parte «Prueba a ampliar el periodo» del aviso no ayuda al usuario.
+- Los valores por defecto del diseño excluyen los productos inactivos. Para ver todos los registros hay que marcar «Incluir inactivos».
+- El filtro de proveedor sigue sin efecto porque no existe en el modelo.
+
+**Cambios realizados**
+
+- `VisorInformePanel`: muestra el aviso acordado cuando el informe no tiene resultados.
+- `EjemploAbridorInformeStock`: ya no se bloquea al desmarcar todos los estados.
+- `EjemploFiltrosInforme`: ventana para validar los filtros de forma manual.
+- 14 pruebas JUnit 5 nuevas en `ValidacionFiltrosInformeTest` y `AvisoFiltrosInformeTest`.
+- `PlantillasInformeTest`: la prueba de mayúsculas en rutas se omite en Windows y macOS.
+
+**Ejecución en GitHub Actions:** <https://github.com/stockscan-team/stockscan-sga/actions/runs/50169623280>
+
+**Documentación:** issue [#109](https://github.com/stockscan-team/stockscan-dii/issues/109).
 
 ---
 
@@ -1234,7 +1576,7 @@ He comparado los números del informe con un cálculo hecho aparte, con los mism
 | Productos en la página 1 | 21 | 21 |
 | Productos en la página 2 | 15 | 15 |
 
-Coinciden todos, y 21 + 15 suman los 36 del total.
+Coinciden todos, y 21 + 15 suman los 36 del total. El recuento de productos se ajustó después para los que están en varios almacenes (apartado 4.3).
 
 ![Pie de página con el contador](https://github.com/user-attachments/assets/b34934b2-a078-4a7a-8b56-284374e34688)
 
@@ -1246,11 +1588,179 @@ Estos recuentos se calculan como variables dentro de la plantilla de stock y rep
 
 ### 4.3. Verificación independiente
 
-La comprobación independiente con los datos originales corresponde a Carmen.
+**Aportación: Carmen Monge.**
 
-Las sumas del apartado 4.1 sirven como referencia de desarrollo.
+Las sumas del apartado 4.1 sirven como referencia de desarrollo. Aquí se recoge la comprobación independiente.
 
-**Pendiente de incorporar:** documentación y evidencias de Carmen (issue [#113](https://github.com/stockscan-team/stockscan-dii/issues/113), todavía abierta y sin documentación).
+**Objetivo**
+
+Se ha comprobado que los totales y recuentos del informe de stock coinciden con los datos originales. Para ello se han calculado los resultados a mano y se han comparado con los números que imprime `InformeStockReposicion.jrxml`.
+
+**Criterio de recuento**
+
+| Dato | Qué cuenta |
+|---|---|
+| Total de productos | Códigos distintos. Un producto en dos almacenes cuenta una vez. |
+| Registros | Filas del informe: una por cada producto y almacén. |
+| Unidades | Suma de las existencias de todas las filas. |
+
+Cuando ningún producto se repite, el número de productos y el de registros coinciden.
+
+**Datos originales y cálculos manuales**
+
+**Conjunto A: 5 registros en dos almacenes (`EjemploTotalesInventario`)**
+
+| Código | Producto | Almacén | Categoría | Unidades | Estado |
+|---|---|---|---|---|---|
+| PR-001 | Tornillos M6 | Principal | 1 | 120 | En stock |
+| PR-002 | Guantes | Principal | 2 | 35 | En stock |
+| PR-003 | Cajas | Principal | 2 | 0 | Sin stock |
+| PR-001 | Tornillos M6 | Secundario | 1 | 40 | En stock |
+| PR-004 | Cinta | Secundario | 2 | 18 | En stock |
+
+- **Registros:** 5.
+- **Productos distintos:** PR-001, PR-002, PR-003 y PR-004 = **4**.
+- **Unidades:** 120 + 35 + 0 + 40 + 18 = **213**.
+
+**Conjunto B: 8 productos en un almacén (`EjemploInformeStockReposicion.datosPrueba()`)**
+
+- **Productos y registros:** de ART-001 a ART-008 = **8**.
+- **Unidades:** 240 + 18 + 0 + 12 + 35 + 4 + 90 + 0 = **399**.
+
+**Conjunto C: 40 productos en varias páginas (`EjemploInformeStockReposicion.datosVariasPaginas()`)**
+
+- **Productos y registros:** de ART-001 a ART-040 = **40**.
+- **25 productos con existencias de 51 a 75:** 25 × (51 + 75) / 2 = 1575.
+- **10 productos con existencias de 1 a 10:** 10 × (1 + 10) / 2 = 55.
+- **5 productos sin existencias:** 0.
+- **Unidades:** 1575 + 55 + 0 = **1630**.
+
+**Primer contraste con el informe**
+
+Se ha generado el informe con los tres conjuntos, sin filtros, y he comparado los números impresos con mis cálculos.
+
+| Conjunto | Dato | Cálculo manual | Informe | ¿Coincide? |
+|---|---|---|---|---|
+| A | Total de productos | 4 | 5 | **No** |
+| A | Unidades | 213 | 213 | Sí |
+| B | Total de productos | 8 | 8 | Sí |
+| B | Unidades | 399 | 399 | Sí |
+| C | Total de productos | 40 | 40 | Sí |
+| C | Unidades | 1630 | 1630 | Sí |
+
+**Discrepancia detectada**
+
+El informe contaba dos veces PR-001 porque está en el almacén Principal y en el Secundario.
+
+- **Causa:** la plantilla mostraba «Total productos» con `$V{REPORT_COUNT}`, que cuenta filas y no productos distintos. El pie «Productos en esta página» tenía el mismo problema con `$V{PAGE_COUNT}`.
+- **Por qué no se había visto:** la calculadora de Álvaro (apartado 4.1) sí devuelve 4, pero la plantilla no usa ese resultado. Las pruebas del informe de stock solo usaban conjuntos sin productos repetidos.
+- **Alcance:** solo afecta al recuento de productos. Las unidades eran correctas.
+
+**Evidencia:** La prueba esperaba 4 productos y el informe imprimía 5.
+
+![error unProductoEnDosAlmacenesSeCuentaUnaVez](https://github.com/user-attachments/assets/192844bc-d935-4fb4-ac0b-4bef42716dd7)
+
+**Evidencia:** Informe del conjunto A antes de la corrección.
+
+![informe A](https://github.com/user-attachments/assets/0ffdcde6-a021-4721-bd34-f2776fac9810)
+
+**Corrección**
+
+Se ha corregido `InformeStockReposicion.jrxml`:
+
+| Elemento | Antes | Ahora |
+|---|---|---|
+| Total productos | `REPORT_COUNT` | Variable `PRODUCTOS_DISTINTOS` |
+| Productos en esta página | `PAGE_COUNT` | Variable `PRODUCTOS_PAGINA`, que se reinicia en cada página |
+| Registros producto / almacén | No se mostraba | `REPORT_COUNT` |
+
+Las dos variables usan `DistinctCount` sobre el código del producto:
+
+```xml
+<variable name="PRODUCTOS_DISTINTOS" class="java.lang.Integer" calculation="DistinctCount">
+	<variableExpression><![CDATA[$F{codigo}]]></variableExpression>
+	<initialValueExpression><![CDATA[0]]></initialValueExpression>
+</variable>
+```
+
+Se ha añadido la línea de registros porque los recuadros «En stock», «Stock bajo» y «Sin stock» cuentan filas: un mismo producto puede tener existencias en un almacén y estar agotado en otro. Por eso la suma de los tres estados coincide con los registros y no siempre con el total de productos.
+
+**Verificación después de la corrección**
+
+Se ha repetido la comparación con el informe corregido, sin filtros y con distintos filtros. En cada caso he calculado primero el resultado a mano.
+
+| Conjunto | Filtro | Suma manual de unidades | Productos (manual / informe) | Unidades (manual / informe) | Registros (manual / informe) |
+|---|---|---|---|---|---|
+| A | Sin filtros | 120 + 35 + 0 + 40 + 18 | 4 / 4 | 213 / 213 | 5 / 5 |
+| A | Almacén Principal | 120 + 35 + 0 | 3 / 3 | 155 / 155 | 3 / 3 |
+| A | Almacén Secundario | 40 + 18 | 2 / 2 | 58 / 58 | 2 / 2 |
+| A | Categoría 1 | 120 + 40 | 1 / 1 | 160 / 160 | 2 / 2 |
+| A | Categoría 2 | 35 + 0 + 18 | 3 / 3 | 53 / 53 | 3 / 3 |
+| B | Sin filtros | 240 + 18 + 0 + 12 + 35 + 4 + 90 + 0 | 8 / 8 | 399 / 399 | 8 / 8 |
+| B | Stock bajo y sin stock | 18 + 0 + 4 + 0 | 4 / 4 | 22 / 22 | 4 / 4 |
+| C | Sin filtros | 1575 + 55 + 0 | 40 / 40 | 1630 / 1630 | 40 / 40 |
+
+Todos los resultados coinciden. También se ha comprobado que:
+
+- Los totales cambian al aplicar un filtro y vuelven a 4, 213 y 5 al quitarlo, sin acumularse.
+- Si ningún registro cumple el filtro, la aplicación muestra un aviso y no abre un informe con totales.
+
+**Evidencia:** Conjunto A sin filtros con 4 productos, 213 unidades y 5 registros.
+
+![conjunto A, Sin filtros](https://github.com/user-attachments/assets/2be65944-cdd1-43be-93d0-9f610c549483)
+
+**Evidencia:** Conjunto A con el filtro Almacén Principal con 3 productos, 155 unidades y 3 registros.
+
+![conjunto A, Almacén Principal](https://github.com/user-attachments/assets/9b0b9fa9-250f-4261-9f41-69cea1b44968)
+
+**Evidencia:** Aviso cuando no hay coincidencias.
+
+![conjunto A, Sin coincidencias](https://github.com/user-attachments/assets/3a5149ba-c70a-4b60-84b0-c58f7b4b7b8c)
+
+**Pruebas automatizadas**
+
+Se ha creado `VerificacionTotalesInformeTest` con 10 pruebas. Generan el informe real, leen los números impresos y los comparan con los valores calculados a mano:
+
+1. Un producto en dos almacenes se cuenta una vez.
+2. Los totales coinciden con otros conjuntos de datos.
+3. Filtro por almacén.
+4. Filtro por categoría.
+5. Filtro por estado del stock.
+6. Los productos inactivos solo suman si se incluyen.
+7. Al cambiar de filtro no se acumulan los totales.
+8. Sin coincidencias no se imprimen totales.
+9. El resumen indica el número de registros.
+10. El pie cuenta los productos distintos de cada página.
+
+| Momento | Resultado de las 10 pruebas |
+|---|---|
+| Antes de la corrección | 5 correctas y 5 fallidas |
+| Después de la corrección | 10 correctas |
+
+Se han ejecutado además todas las pruebas de la aplicación para comprobar que el cambio no afecta al resto del proyecto: 138 pruebas, sin fallos ni errores, con 1 omitida porque solo se ejecuta en Linux.
+
+Al ejecutarlas el 18 de diciembre falló `rechazaFiltrosNoValidosAntesDeGenerar`, una prueba anterior a la verificación de los cálculos. Calculaba la fecha «futura» a partir de un reloj fijo del 17 de diciembre, por lo que al día siguiente esa fecha ya no era futura. Se ha cambiado `LocalDate.now(RELOJ)` por `LocalDate.now(ZONA)` para que use la fecha real. El error estaba en la prueba, no en la aplicación.
+
+Además se ha creado `PruebaTotalesInforme`, una ventana de prueba para abrir el informe eligiendo el conjunto de datos y el filtro.
+
+**Evidencia:** Resultado de las pruebas.
+
+![Test SUCCESS](https://github.com/user-attachments/assets/3204fa6d-956b-4bee-b6ae-813d580b9621)
+
+**Conclusión**
+
+Se ha detectado y corregido una discrepancia en el recuento de productos. Después de la corrección, los totales y recuentos del informe coinciden con los datos originales en todos los casos comprobados.
+
+Dos aspectos que conviene tener en cuenta al leer el informe:
+
+- Los estados y el gráfico «Productos por estado» cuentan registros de producto y almacén.
+- Si un producto aparece en dos páginas, cuenta una vez en el pie de cada una. La suma de los pies puede ser mayor que el total de productos.
+
+La verificación se ha hecho con datos de prueba en memoria. Habrá que repetirla cuando el informe se conecte a SQLite.
+
+**Ejecución en GitHub Actions:** <https://github.com/stockscan-team/stockscan-sga/actions/runs/50191982222>
+
+**Documentación:** issue [#113](https://github.com/stockscan-team/stockscan-dii/issues/113).
 
 ---
 
@@ -1521,9 +2031,170 @@ El cambio se integró en `main` mediante el pull request [#236](https://github.c
 
 ### 5.4. Verificación del gráfico
 
-La revisión de valores representados, legibilidad, identidad visual y comportamiento sin resultados corresponde a Carmen.
+**Aportación: Carmen Monge.**
 
-**Pendiente de incorporar:** documentación y evidencias de Carmen (issue [#117](https://github.com/stockscan-team/stockscan-dii/issues/117), todavía abierta y sin documentación).
+**Objetivo**
+
+En esta tarea se comprueba el gráfico circular «Productos por estado» del informe de stock y reposición, diseñado por Elena (apartado 5.2) e integrado en la aplicación por Ángel (apartado 5.3). Se revisará que los valores sean correctos, que se lea bien, que respete los colores de StockScan y que no falle cuando no hay resultados.
+
+**Método de comprobación**
+
+La verificación se realizará de dos formas:
+
+- **A mano:** abriendo el informe en JasperViewer con `PruebaTotalesInforme`, la ventana preparada para verificar los totales (apartado 4.3), y comparando el gráfico con los datos originales.
+- **Con pruebas automatizadas:** la clase `VerificacionGraficoInformeTest` genera el informe y lee los datos del gráfico ya creado, no solo los recuadros del resumen.
+
+Para no dar por buenos los cálculos del propio informe, se ha contado antes a mano los registros de cada estado.
+
+| Conjunto | Contenido |
+|---|---|
+| A | 5 registros repartidos en dos almacenes |
+| B | 8 productos |
+| C | 40 productos, en varias páginas |
+
+**Valores coincidentes con datos originales**
+
+He contado los registros de cada conjunto y los he comparado con los recuadros del resumen y con el gráfico:
+
+| Conjunto | Recuento a mano (en stock / bajo / sin stock) | Recuadros | Gráfico |
+|---|---|---|---|
+| A | 4 / 0 / 1 | 4 / 0 / 1 | 80 % / 0 % / 20 % |
+| B | 4 / 2 / 2 | 4 / 2 / 2 | 50 % / 25 % / 25 % |
+| C | 25 / 10 / 5 | 25 / 10 / 5 | 62 % / 25 % / 12 % |
+
+Las cantidades coinciden en los tres casos. En el conjunto C los porcentajes suman 99 % y no 100 %, porque el gráfico los muestra sin decimales: 62,5 % aparece como 62 % y 12,5 % como 12 %. Es solo el redondeo y las cantidades suman 40.
+
+**Evidencia:** conjunto A sin filtros.
+
+![caso A sin filtro](https://github.com/user-attachments/assets/e200bf49-b0c8-4599-b2ba-098f2f4cac89)
+
+**Evidencia:** conjunto B sin filtros.
+
+![caso B sin filtro](https://github.com/user-attachments/assets/4de7f725-66d2-42b5-9c1d-1b47bf525bf2)
+
+**Evidencia:** conjunto C, última página.
+
+![caso C sin filtro](https://github.com/user-attachments/assets/a5baffcc-e1d6-469d-b1a0-78a6d0c8cd27)
+
+**El gráfico se genera a partir de los datos**
+
+Se ha cambiado el filtro en la misma ventana, sin reiniciar el programa, y el gráfico se ha actualizado en cada consulta:
+
+| Conjunto | Filtro | En stock | Stock bajo | Sin stock |
+|---|---|---|---|---|
+| A | Sin filtros | 4 (80 %) | 0 (0 %) | 1 (20 %) |
+| A | Almacén Principal | 2 (67 %) | 0 (0 %) | 1 (33 %) |
+| A | Almacén Secundario | 2 (100 %) | 0 (0 %) | 0 (0 %) |
+| B | Stock bajo y sin stock | 0 (0 %) | 2 (50 %) | 2 (50 %) |
+
+También lo he probado con un solo producto, cambiando sus existencias de 25 a 5 y a 0 con un mínimo de 20. Pasa de «En stock» a «Stock bajo» y a «Sin stock», así que los valores no están escritos en la plantilla.
+
+Al volver a la consulta sin filtros aparecen otra vez los valores iniciales, por lo que no se acumulan datos entre informes.
+
+**Evidencia:** conjunto A filtrado por Almacén Principal.
+
+![A almacén principal](https://github.com/user-attachments/assets/95be98ad-fc00-4598-950b-c2ef3607624a)
+
+**Evidencia:** conjunto B filtrado por stock bajo y sin stock.
+
+![B con stock bajo o sin stock](https://github.com/user-attachments/assets/de747210-a0b3-4249-ab9a-70c0032b079f)
+
+**Categorías y agrupaciones**
+
+El gráfico tiene siempre tres categorías y en el mismo orden: «En stock», «Stock bajo» y «Sin stock». Se han probado los valores límite con un mínimo de 20 unidades, que es donde más fácil sería clasificar mal un producto:
+
+| Existencias | Estado | ¿Correcto? |
+|---|---|---|
+| 0 | Sin stock | Sí |
+| 1 | Stock bajo | Sí |
+| 19 | Stock bajo | Sí |
+| 20 | En stock | Sí |
+| 21 | En stock | Sí |
+
+Cada registro se cuenta una sola vez y la suma de las tres categorías coincide con el número de registros del informe.
+
+**Legibilidad**
+
+| Elemento | Qué he comprobado | Resultado |
+|---|---|---|
+| Título | «Productos por estado», DejaVu Sans negrita de 10 pt | Se lee completo |
+| Etiquetas | Nombre, cantidad y porcentaje, a 8 pt | No se cortan ni se solapan |
+| Leyenda | Los tres estados con su color, a 9 pt | Completa y debajo del gráfico |
+| Contraste del texto | Texto `#24364B` sobre blanco | 12,3:1 (el mínimo de WCAG es 4,5:1) |
+
+Las categorías que valen 0 no dibujan porción, pero mantienen su etiqueta y su lugar en la leyenda. Así se ve que el dato es cero y no que falta.
+
+**Evidencia:** detalle del título, las etiquetas y la leyenda.
+
+![Detalle del título, las etiquetas y la leyenda](https://github.com/user-attachments/assets/c0792f5d-7813-462a-a903-ab6f437a1cb2)
+
+**Identidad visual de StockScan**
+
+Se han comparado los colores del gráfico con la paleta del proyecto:
+
+| Estado | Color de StockScan | Color del gráfico | Coincide |
+|---|---|---|---|
+| En stock | `#27AE60` | `#27AE60` | Sí |
+| Stock bajo | `#F39C12` | `#F39C12` | Sí |
+| Sin stock | `#E74C3C` | `#E74C3C` | Sí |
+
+Los colores de las porciones son los mismos que los de la leyenda y no cambian al filtrar. La tipografía es DejaVu Sans, igual que en el resto del informe.
+
+El verde y el ámbar tienen poco contraste sobre fondo blanco (2,9:1 y 2,2:1). No impide entender el gráfico, porque cada porción lleva su nombre y su cantidad y no depende solo del color.
+
+**Comportamiento sin resultados**
+
+| Caso | Resultado |
+|---|---|
+| El filtro no encuentra productos | Aparece un aviso y no se abre JasperViewer |
+| La lista de productos está vacía | No se genera ninguna página ni se produce una excepción |
+| Nueva consulta con resultados después del aviso | El informe y el gráfico se generan con normalidad |
+
+El aviso que ve el usuario es «No hay productos que cumplan los filtros seleccionados. Prueba a ampliar el periodo o quitar algún filtro.»
+
+No se muestra un gráfico vacío, que podría confundirse con un inventario a cero. El botón vuelve a activarse al cerrar el aviso.
+
+**Evidencia:** aviso sin resultados.
+
+![aviso](https://github.com/user-attachments/assets/da678adb-3e3d-41da-b036-a3e2a1598494)
+
+**Pruebas automatizadas**
+
+Se ha creado `VerificacionGraficoInformeTest` con 9 pruebas:
+
+1. Los valores del gráfico coinciden con los datos originales y con los recuadros.
+2. El gráfico cambia con cada filtro y no acumula datos.
+3. El gráfico cambia al modificar las existencias.
+4. Cada producto se agrupa en su estado, también en los valores límite.
+5. Las etiquetas muestran nombre, cantidad y porcentaje.
+6. El título, las etiquetas y la leyenda tienen tamaño y contraste suficientes.
+7. Los colores son los de StockScan y coinciden con la leyenda.
+8. Sin resultados no hay gráfico ni excepciones.
+9. Después de una consulta vacía, el gráfico vuelve a generarse.
+
+El porcentaje se escribe «50 %» o «50%» según el idioma del equipo. La prueba acepta las dos formas para que funcione igual en nuestros ordenadores y en GitHub Actions.
+
+Al ejecutar todas las pruebas de `StockScanE` pasan las 147, incluidas estas 9, sin fallos ni errores y con 1 omitida porque solo se ejecuta en Linux.
+
+**Evidencia:** resultado de las pruebas.
+
+![resultado test](https://github.com/user-attachments/assets/d98b38fc-7e30-499f-9222-c386ef7ed99a)
+
+**Observaciones**
+
+1. **El gráfico cuenta registros, no productos distintos.** En el conjunto A, el resumen indica «Total productos: 4» y el gráfico suma 5, porque el producto PR-001 está en dos almacenes. Las dos cifras son correctas, pero el título «Productos por estado» puede confundir. Propongo cambiarlo por «Registros por estado».
+2. **El límite de stock bajo no está documentado igual que en el código.** El diseño de la plantilla (apartado 2.2) dice que hay stock bajo cuando las existencias **no superan** el mínimo. El código y la base de datos solo lo consideran cuando son **menores**. Con 20 unidades y un mínimo de 20, el gráfico muestra «En stock». Hay que acordar cuál es la regla correcta.
+3. **Los porcentajes no tienen decimales.** Pueden sumar 99 %, y un estado con muy pocos productos puede aparecer como 0 %. La cantidad que hay al lado evita el error de interpretación.
+
+Ninguno de los tres provoca errores al generar el informe.
+
+**Conclusión**
+
+El gráfico representa correctamente los datos de cada consulta, se lee bien, usa los colores de StockScan y gestiona la falta de resultados sin excepciones. Queda pendiente que el equipo decida sobre las observaciones 1 y 2.
+
+**Ejecución en GitHub Actions:** <https://github.com/stockscan-team/stockscan-sga/actions/runs/50205239038>
+
+**Documentación:** issue [#117](https://github.com/stockscan-team/stockscan-dii/issues/117).
 
 ---
 
@@ -1809,9 +2480,195 @@ El cambio está en `main` (commit «Compilar las plantillas .jasper al empaqueta
 
 ### 6.4. Verificación visual y portabilidad
 
-La comprobación independiente de exportación, tipografías, caracteres especiales y portabilidad corresponde a Carmen.
+**Aportación: Carmen Monge.**
 
-**Pendiente de incorporar:** documentación y evidencias de Carmen sobre la versión integrada (issue [#121](https://github.com/stockscan-team/stockscan-dii/issues/121), todavía abierta y sin documentación).
+**Objetivo**
+
+Se ha verificado el PDF que genera la aplicación a partir del «Informe de stock y reposición». Se ha comprobado el archivo, los filtros, los totales, el gráfico, las tipografías, los caracteres especiales, la carga de recursos desde el JAR y la gestión de errores.
+
+Se ha probado el trabajo ya integrado en `stockscan-sga`: `ServicioExportacionPdf` (Álvaro, apartado 6.1) y las plantillas `.jasper` empaquetadas (Ángel, apartado 6.3).
+
+**Preparación**
+
+Se han añadido tres clases en `src/test/java`, paquete `com.stockscan.service.pdf`:
+
+| Clase | Para qué sirve |
+|---|---|
+| `PruebaExportacionPdf` | Ventana para elegir datos, filtro y destino, exportar y ver el resultado o el error. |
+| `VerificacionExportacionPdfTest` | 10 pruebas sobre el contenido del PDF y los errores. |
+| `PortabilidadDistribucionIT` | Descomprime la distribución en otra carpeta y exporta desde un proceso de Java independiente. |
+
+**Exportación a PDF**
+
+Se ha exportado el informe con dos conjuntos de datos y he abierto los archivos guardados:
+
+| Datos | Páginas esperadas | Páginas obtenidas | Se abre sin errores |
+|---|---|---|---|
+| 8 productos | 1 | 1 | Sí |
+| 40 productos | 3 | 3 | Sí |
+
+En el informe de 40 productos se conservan todas las páginas, y el resumen y el gráfico aparecen en la última.
+
+**Evidencia:** Exportación completada desde la ventana de prueba.
+
+![mensaje exportación exitosa](https://github.com/user-attachments/assets/7f491490-d35e-4036-ae3d-c5afac400f4a)
+
+**Evidencias:** PDF abierto en el lector.
+
+![01-ocho.pdf](https://github.com/user-attachments/assets/c9c7d056-9d8e-41f9-a705-cd30b37bdaf2)
+
+![02-cuarenta.pdf](https://github.com/user-attachments/assets/288265f3-d477-454a-8f00-378475a606d1)
+
+**Conservación de los filtros**
+
+| Filtro aplicado | Productos en el PDF | Resultado |
+|---|---|---|
+| Stock bajo y sin stock | ART-002, ART-003, ART-006 y ART-008 | Correcto |
+| Categoría 3 | ART-005 y ART-006 | Correcto |
+
+Los productos que no cumplen el filtro no aparecen, y la cabecera del PDF indica el filtro aplicado.
+
+**Evidencia:** PDF filtrado por stock bajo y sin stock.
+
+![03-reposicion.pdf](https://github.com/user-attachments/assets/1cd1849f-5159-4278-a23a-ff9089f42fc6)
+
+**Totales y gráfico**
+
+Se han comparado los totales del PDF con los calculados a partir de los datos de prueba:
+
+| Caso | Productos | En stock | Stock bajo | Sin stock | Unidades | Resultado |
+|---|---|---|---|---|---|---|
+| 8 productos, sin filtros | 8 | 4 | 2 | 2 | 399 | Correcto |
+| 8 productos, stock bajo y sin stock | 4 | 0 | 2 | 2 | 22 | Correcto |
+| 40 productos, sin filtros | 40 | 25 | 10 | 5 | 1630 | Correcto |
+
+El gráfico «Productos por estado» se conserva con su título, etiquetas, leyenda y los tres colores. Sus cantidades coinciden con los recuadros del resumen.
+
+El gráfico se exporta como dibujo vectorial, por lo que sigue nítido al ampliar el PDF. Su texto no se puede seleccionar ni buscar.
+
+**Evidencia:** Totales y gráfico en la última página del informe de 40 productos.
+
+![02-cuarenta.pdf resumen y grafo](https://github.com/user-attachments/assets/5e97d1ef-7796-4ca7-b04a-2a1744470f68)
+
+**Tipografías**
+
+La plantilla utiliza DejaVu Sans, incluida en `jasperreports-fonts`. En las propiedades del PDF he comprobado las fuentes:
+
+| Fuente | Uso | Incrustada |
+|---|---|---|
+| DejaVuSans | Texto normal | Sí, subconjunto |
+| DejaVuSans-Bold | Títulos, cabeceras, estados y totales | Sí, subconjunto |
+
+Como las fuentes van dentro del archivo, el PDF no depende de las que tenga instaladas cada equipo. Al 200 % de ampliación, el texto y el gráfico siguen siendo legibles.
+
+**Evidencia:** Fuentes incrustadas en las propiedades del PDF.
+
+![fuentes](https://github.com/user-attachments/assets/fdc756de-39b3-4441-9f33-e8438162f205)
+
+**Tildes, eñes y caracteres especiales**
+
+Se han exportado siete productos preparados para esta comprobación:
+
+| Grupo | Texto comprobado | Resultado |
+|---|---|---|
+| Tildes | `áéíóú ÁÉÍÓÚ` | Correcto |
+| Eñes y diéresis | `piñón, AÑO, pingüino, ÜBER` | Correcto |
+| Signos españoles | `¿Cuánto? ¡Atención! «frágil» 1.º 2.ª` | Correcto |
+| Monedas | `12,50 € · 10 £ · 5 $` | Correcto |
+| Medidas | `Ø 8 mm ± 0,5 × 20 m² ½ 25 °C µm` | Correcto |
+| Símbolos y etiquetas | `<b>A&B</b> "C" 'D' 100 % #1 @ / \` | Correcto |
+| Otros idiomas europeos | `façade, Œuvre, Straße, Łódź, Škoda` | Correcto |
+
+El nombre del almacén, `Almacén Nº 1 – Logroño`, también se conserva. Las etiquetas `<b>` se muestran como texto y no alteran el formato.
+
+**Evidencia:** PDF con caracteres especiales.
+
+![caracteres especiales](https://github.com/user-attachments/assets/86b05cbd-1894-4030-adc2-a3672d22a9b1)
+
+**Gestión de errores**
+
+Se han provocado los errores desde la ventana de prueba, que exporta en segundo plano con `SwingWorker`:
+
+| Error provocado | Mensaje mostrado | La ventana sigue abierta |
+|---|---|---|
+| El archivo ya existe | «El archivo ya existe. Selecciona otro nombre.» | Sí |
+| Extensión `.txt` | «Selecciona un archivo con extensión .pdf.» | Sí |
+| Carpeta inexistente | «La carpeta de destino no existe.» | Sí |
+| Informe sin resultados | «El informe no contiene páginas para exportar.» | Sí |
+| Carpeta sin permisos | Solo muestra la ruta del temporal | Sí |
+
+Después de los errores se ha vuelto a exportar un informe correctamente. No ha habido cierres inesperados, el archivo que ya existía se ha conservado y no han quedado temporales.
+
+**Evidencia:** Aviso de archivo existente.
+
+![error archivo existente](https://github.com/user-attachments/assets/29a0b626-3cb0-4d7b-a85c-54a2fad85441)
+
+**Evidencia:** Aviso de extensión diferente a pdf.
+
+![error selecciona pdf](https://github.com/user-attachments/assets/321b003d-6267-4c4e-80c7-6c5a160d29ba)
+
+**Evidencia:** Aviso de informe sin resultados.
+
+![error sin paginas](https://github.com/user-attachments/assets/2a085be1-fb36-44f6-ba2c-3130fa2821b7)
+
+**Plantillas y recursos desde el archivo empaquetado**
+
+Se ha copiado `StockScanE-distribucion.zip` a una carpeta fuera del proyecto, con un espacio y una tilde en el nombre, y se ha ejecutado sin NetBeans:
+
+```bash
+java -cp StockScanE.jar com.stockscan.service.plantillas.EjemploPlantillasEmpaquetadas
+```
+
+| Recurso | Origen | Resultado |
+|---|---|---|
+| `InventarioPrueba.jasper` | Dentro del JAR | Cargado y exportado |
+| `InformeStockReposicion.jasper` | Dentro del JAR | Cargado y exportado |
+| Fuentes DejaVu Sans | `lib/jasperreports-fonts-6.21.3.jar` | Incrustadas en el PDF |
+
+**Evidencia:** Ejecución desde la distribución, fuera del proyecto.
+
+![origenes JAR](https://github.com/user-attachments/assets/0b9463c4-209a-4406-b4c5-0f5f630796e1)
+
+**Pruebas automatizadas**
+
+| Prueba de VerificacionExportacionPdfTest | Comprobación |
+|---|---|
+| `elPdfSeAbreYConservaTodasLasPaginas` | El PDF se lee y tiene 1 y 3 páginas. |
+| `elPdfConservaLosFiltros` | Están los productos filtrados y no el resto. |
+| `elPdfConservaLosTotales` | Coinciden los totales de tres casos. |
+| `elPdfConservaElGrafico` | El gráfico está, con los colores de los tres estados. |
+| `todasLasTipografiasEstanIncrustadas` | Las dos fuentes DejaVu Sans van dentro del PDF. |
+| `losCaracteresEspecialesSeConservan` | El texto extraído coincide con el original. |
+| `seExportaEnUnaCarpetaConEspaciosYTildes` | La ruta admite espacios, tildes y eñes. |
+| `siLaExportacionFallaNoQuedanArchivos` | Un fallo no deja PDF ni temporales. |
+| `sinResultadosNoSeCreaElPdf` | Un informe vacío se rechaza con un mensaje. |
+| `unErrorEnSegundoPlanoNoDetieneLaInterfaz` | El hilo de Swing sigue respondiendo tras un error. |
+
+`PortabilidadDistribucionIT` añade una prueba de integración: descomprime el ZIP en una carpeta temporal y exporta los dos informes desde allí.
+
+Resultado de `mvn clean verify` en StockScan SGA: 157 pruebas unitarias y 5 de integración, sin fallos. `BUILD SUCCESS`.
+
+**Evidencia:** Pruebas de verificación del PDF.
+
+![resultado VerificacionExportacionPdfTest](https://github.com/user-attachments/assets/89cc900f-283d-413e-8594-fc2508f3634e)
+
+**Evidencia:** Resultado de `clean verify`.
+
+![resultado pruebas unitarias](https://github.com/user-attachments/assets/2fabcfc6-d589-4070-9b85-50e8c5da853f)
+
+![resultado puebas integración](https://github.com/user-attachments/assets/a59af968-eb60-49a1-9436-2e45a54ebb90)
+
+![BUILD SUCCESS](https://github.com/user-attachments/assets/5a675c40-5a9d-4f91-9887-ad00f768b074)
+
+**Conclusión**
+
+El PDF se genera y se abre correctamente. Conserva los filtros, los totales y el gráfico, lleva las tipografías incrustadas y muestra bien las tildes, las eñes y los símbolos comprobados. Las plantillas se cargan desde el JAR, sin rutas locales.
+
+Los errores probados no cierran la ventana ni dejan archivos incompletos. Queda pendiente repetir esa comprobación en la pantalla definitiva cuando se integren los controles de exportación.
+
+**Ejecución en GitHub Actions:** <https://github.com/stockscan-team/stockscan-sga/actions/runs/50225962965>
+
+**Documentación:** issue [#121](https://github.com/stockscan-team/stockscan-dii/issues/121).
 
 ---
 
@@ -1821,7 +2678,7 @@ La comprobación independiente de exportación, tipografías, caracteres especia
 
 - **Álvaro López:** Me he encargado de configurar Maven y revisar las dependencias necesarias para los informes. He preparado informes de prueba con CSV y JDBC y he implementado el servicio de generación en segundo plano para mantener la interfaz operativa. También he desarrollado los filtros en memoria, los cálculos de productos y unidades, la agrupación de existencias por almacén y la exportación a PDF, con un ejemplo de visualización mediante JasperViewer. He acompañado estas aportaciones con pruebas automatizadas, ejemplos ejecutables y documentación con evidencias. Además, he definido los campos y parámetros para facilitar la integración de la lógica con la interfaz y las plantillas.
 
-- **Carmen Monge:** Pendiente de incorporar su valoración.
+- **Carmen Monge:** Me he encargado de cerrar la migración a Maven y de validar los informes. Adapté la ejecución de JUnit 5 y el workflow de GitHub Actions, configuré la generación del JAR, el ZIP de distribución y el JavaDoc, y eliminé las clases duplicadas del componente reutilizable. Después comprobé que las diez pantallas, los componentes y `JRViewer` seguían funcionando igual que con Ant. En los informes, validé los filtros y los totales, y corregí tres incidencias: el bloqueo al desmarcar todos los estados, la falta de un aviso claro cuando no hay resultados y el recuento doble de los productos que están en varios almacenes. También verifiqué los datos, la legibilidad y los colores del gráfico de stock, y la exportación a PDF: filtros, totales, tipografías, caracteres especiales, gestión de errores y funcionamiento fuera de NetBeans. He acompañado este trabajo con 43 pruebas unitarias y una de integración, ventanas de prueba y documentación con evidencias. Me queda pendiente repetir las comprobaciones manuales de filtros y exportación cuando estén integrados en la pantalla definitiva.
 
 - **Ángel Luis Sánchez:** Además de coordinar el sprint como Scrum Master, me he encargado de que los informes llegaran a la aplicación y funcionaran también desde el JAR, fuera de NetBeans. Empecé analizando la configuración de Ant y reorganizando el proyecto a la estructura de Maven sin perder archivos ni historial. Después incorporé JasperReports, creé `VisorInformePanel` con `JRViewer` y la carga de plantillas desde el classpath, y diseñé los controles y parámetros de filtrado que luego implementó Álvaro. Conecté esos filtros con el servicio de informes, integré el informe de stock y reposición con el gráfico de Elena en JasperViewer sin bloquear la interfaz y, por último, hice que las plantillas se compilen a `.jasper` al empaquetar y se carguen desde el JAR, comprobándolo desde la distribución y con pruebas de integración. Me queda pendiente, para el próximo Sprint 5, montar el panel de filtros y el botón del informe en una pantalla definitiva y conectarlos con datos reales.
 
@@ -1874,6 +2731,11 @@ La comprobación independiente de exportación, tipografías, caracteres especia
 **Distribución**
 
 - `docs/maven/compilacion-distribucion.md`.
+
+**Verificación (Carmen)**
+
+- `docs/maven/verificacion-migracion.md`.
+- `StockScanE/src/test/java/com/stockscan/service/pdf/`.
 
 **Issues del sprint (stockscan-dii)**
 
