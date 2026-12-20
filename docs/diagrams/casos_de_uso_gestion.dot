@@ -1,0 +1,32 @@
+digraph G {
+  rankdir=LR; splines=true; nodesep=0.28; ranksep=1.6; newrank=true; labelloc=t; fontsize=18; fontname="Helvetica";
+  label="Panel de gestión (escritorio): administración y responsables\n ";
+  node [fontname="Helvetica", fontsize=11]; edge [penwidth=1.8, arrowhead=none];
+  node [shape=box, style="rounded,filled", penwidth=1.5, fontsize=12, margin="0.18,0.1"];
+  usu [label="Usuario", fillcolor="#F2F3F4", color="#5D6D7E", style="rounded,filled,dashed"];
+  adm [label="Administrador", fillcolor="#FADBD8", color="#C0392B"];
+  res [label="Responsable", fillcolor="#F2F3F4", color="#5D6D7E", style="rounded,filled,dashed"];
+  ral [label="Responsable\nde almacén", fillcolor="#D6EAF8", color="#1B4F72"];
+  rin [label="Responsable\nde inventario", fillcolor="#D6EAF8", color="#1B4F72"];
+  {rank=same; usu; adm; res; ral; rin;}
+  subgraph cluster_a { label="Acceso y equipo"; style="rounded,filled"; fillcolor="#FDEDEC"; color="#E6B0AA"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#C0392B"];
+    cu01 [label="Iniciar y cerrar sesión"]; cu03 [label="Gestionar cuentas y roles"]; }
+  subgraph cluster_b { label="Catálogo y stock"; style="rounded,filled"; fillcolor="#EBF5FB"; color="#AED6F1"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#1B4F72"];
+    cu04 [label="Consultar stock"]; cu05 [label="Ver estado del producto"]; cu17 [label="Consultar ubicaciones"]; cu06 [label="Gestionar productos"]; cu13 [label="Generar etiquetas"]; }
+  subgraph cluster_d { label="Control del almacén"; style="rounded,filled"; fillcolor="#FEF9E7"; color="#F7DC6F"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#B7950B"];
+    cu12 [label="Consultar historial"]; cu11 [label="Atender alertas\nde stock bajo"]; cu14 [label="Registrar recuentos\ny ajustes"]; cu16 [label="Ver informes"]; }
+  subgraph cluster_e { label="Otras funciones"; style="rounded,filled"; fillcolor="#F5EEF8"; color="#D2B4DE"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#7D3C98"];
+    cu18 [label="Enviar mensajes"]; cu19 [label="Consultar turnos\ny tareas"]; cu15 [label="Importar tickets\nde proveedor"]; cu07 [label="Escanear código"]; }
+  edge [arrowhead=empty, color="#5D6D7E", penwidth=1.4, style=dashed, constraint=false];
+  adm -> usu; res -> usu; ral -> res; rin -> res;
+  edge [arrowhead=none, style=solid, penwidth=1.8, constraint=true];
+  usu -> {cu01 cu04 cu05 cu17 cu18} [color="#5D6D7E"];
+  adm -> {cu03 cu06 cu13 cu12} [color="#C0392B"];
+  res -> {cu12 cu11 cu14 cu16} [color="#1B4F72"];
+  ral -> {cu06 cu13 cu15 cu19} [color="#1B4F72"];
+  rin -> cu07 [color="#1B4F72"];
+}
