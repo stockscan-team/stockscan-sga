@@ -186,12 +186,14 @@ Las reglas de negocio son las normas del almacén, independientes de la tecnolog
 
 Los requisitos se han ordenado según lo que pasaría si no se llegara a hacerlos. Es una primera propuesta que el equipo revisa en la planificación.
 
-| Prioridad | Qué entra | Cuándo |
-|---|---|---|
-| **Imprescindible (Must)** | RF-01 a RF-09, RF-11, RF-12 y RNF-01 a 05, 07 y 08 | Sprint 5 |
-| **Importante (Should)** | RF-10, RF-13, RF-14, RF-16, RF-17 y RNF-06, 09 y 10 | Sprint 6 |
-| **Si hay tiempo (Could)** | RF-15, RF-18 y RF-19 | Si hay capacidad |
-| **Fuera por ahora (Won't)** | Ver más abajo | No se hace |
+| Prioridad | Qué entra | Cuándo | Valor de negocio (1-5) | Esfuerzo (1-5) |
+|---|---|---|---|---|
+| **Imprescindible (Must)** | RF-01 a RF-09, RF-11, RF-12 y RNF-01 a 05, 07 y 08 | Sprint 5 | 5 | 4 |
+| **Importante (Should)** | RF-10, RF-13, RF-14, RF-16, RF-17 y RNF-06, 09 y 10 | Sprint 6 | 3 | 3 |
+| **Si hay tiempo (Could)** | RF-15, RF-18 y RF-19 | Si hay capacidad | 2 | 3 |
+| **Fuera por ahora (Won't)** | Ver más abajo | No se hace | 1 | 5 |
+
+*Valor de negocio: 1 = aporta poco, 5 = imprescindible para la operativa del almacén. Esfuerzo: 1 = muy bajo, 5 = muy alto. Valores orientativos por grupo.*
 
 **Qué es imprescindible y por qué.** Lo que hace falta para que un operario pueda entrar, escanear un producto, confirmarlo y ver el stock actualizado. También entran aquí las alertas y el historial, porque el responsable de almacén los necesita para fiarse de los datos, y la seguridad básica, la velocidad al escanear (menos de 1 segundo) y que el stock no se descuadre. El escaneo es la parte que más cuesta, porque Flutter es nuevo para el equipo, y por eso se planifica desde el Sprint 5.
 
@@ -200,6 +202,12 @@ Los requisitos se han ordenado según lo que pasaría si no se llegara a hacerlo
 **Lo que queda fuera.** Control de asistencia, pedidos de cliente, modo sin conexión, etiquetas RFID/NFC, publicación en tiendas de aplicaciones e integración con ERP o IA. Es demasiado para el tiempo disponible y no es necesario para el MVP.
 
 **Carga de trabajo.** Lo imprescindible supone el 59,5 % del esfuerzo estimado, justo por debajo del 60 % recomendado. El margen es pequeño, así que si el calendario aprieta se empezaría quitando RF-13, RF-17 y RNF-10. El reparto entre el Sprint 5 y el Sprint 6 es provisional hasta comprobar el avance real.
+
+**Aplazamiento del RF-19 (agenda).** El RF-19 permite asignar y consultar turnos y tareas: USR-02 las asigna desde el panel de gestión y los operarios (USR-04 a USR-06) las consultan en la aplicación móvil. Se da por bueno cuando la tarea asignada aparece en la agenda del operario.
+
+Se aplaza: queda en "Si hay tiempo" (Could), fuera de los Sprint 5 y 6, y solo se abordará si hay capacidad. No es necesario para el flujo central del MVP (escanear, confirmar y ver el stock actualizado) y ninguna regla de negocio depende de él, por lo que su valor de negocio es bajo (2). Su esfuerzo es medio (3), porque afecta a las dos aplicaciones, y el margen de lo imprescindible es pequeño. Por eso, junto con el chat (RF-18) y la importación de tickets (RF-15), es de los primeros que se recortarían.
+
+Mientras no se implemente, los operarios siguen registrando entradas y salidas con el flujo Escanear > Confirmar > Actualizar (RF-08 y RF-09), y las referencias a tareas asignadas de los perfiles USR-02, USR-05 y USR-06 quedan pendientes de este requisito.
 
 ---
 
@@ -243,7 +251,7 @@ Como resultado de la revisión INVEST, la recepción, la expedición y el traspa
 
 **Aportación: Elena Sáez.**
 
-Cada historia tiene al menos un escenario en lenguaje Gherkin con la estructura Dado / Cuando / Entonces [4], que describe el caso normal y, cuando es relevante, el caso en que algo falla. Los datos de los ejemplos son orientativos y pueden cambiar sin modificar la historia.
+Cada historia tiene dos escenarios en lenguaje Gherkin con la estructura Dado / Cuando / Entonces [4]: el caso correcto y el caso de error. Los datos de los ejemplos son orientativos y pueden cambiar sin modificar la historia.
 
 ```gherkin
 Escenario: HU-01 Acceso correcto
@@ -256,6 +264,11 @@ Escenario: HU-01 Contraseña incorrecta
   Cuando inicia sesión con una contraseña incorrecta
   Entonces no se abre la sesión y se le avisa del error
 
+Escenario: HU-02 Función permitida
+  Dado un operario con sesión iniciada
+  Cuando usa una función de su rol
+  Entonces el servidor atiende la petición
+
 Escenario: HU-02 Función sin permiso
   Dado un operario con sesión iniciada
   Cuando intenta usar una función de administrador
@@ -266,20 +279,45 @@ Escenario: HU-03 Cuenta desactivada
   Cuando ese operario intenta iniciar sesión
   Entonces no puede entrar
 
+Escenario: HU-03 Usuario repetido
+  Dado un usuario con una cuenta activa
+  Cuando un administrador intenta crear otra cuenta con el mismo usuario
+  Entonces se rechaza la creación
+
 Escenario: HU-04 Producto existente
   Dado un producto con código "ART-01" en el almacén
   Cuando un operario lo busca por su código
   Entonces ve su stock y su ubicación
+
+Escenario: HU-04 Producto inexistente
+  Dado un código que no pertenece a ningún producto del almacén
+  Cuando un operario lo busca
+  Entonces se muestra "sin resultados"
 
 Escenario: HU-05 Estado del producto
   Dado un producto con stock igual a su mínimo
   Cuando un operario consulta el producto
   Entonces se muestra como "Stock bajo"
 
+Escenario: HU-05 Producto sin stock
+  Dado un producto con stock igual a 0
+  Cuando un operario consulta el producto
+  Entonces se muestra como "Sin stock"
+
+Escenario: HU-06 Alta correcta
+  Dado un código de producto que aún no está registrado
+  Cuando el responsable da de alta el producto
+  Entonces el producto queda registrado en el catálogo
+
 Escenario: HU-06 Código repetido
   Dado un producto ya registrado con código "ART-01"
   Cuando el responsable intenta dar de alta otro con ese código
   Entonces se rechaza el alta
+
+Escenario: HU-07 Código conocido
+  Dado un código que pertenece a un producto registrado
+  Cuando un operario lo escanea
+  Entonces se muestra el producto
 
 Escenario: HU-07 Código desconocido
   Dado un código que no pertenece a ningún producto
@@ -296,6 +334,11 @@ Escenario: HU-08 Entrada sin confirmar
   Cuando sale sin confirmar
   Entonces el stock no cambia
 
+Escenario: HU-09 Salida confirmada
+  Dado un producto con 8 unidades
+  Cuando un operario confirma una salida de 3
+  Entonces el stock baja a 5 y queda en el historial
+
 Escenario: HU-09 Salida mayor que el stock
   Dado un producto con 5 unidades
   Cuando un operario intenta registrar una salida de 8
@@ -306,25 +349,55 @@ Escenario: HU-10 Traspaso completo
   Cuando un operario traspasa 4 a otra ubicación
   Entonces quedan 6 en el origen y 4 en el destino, o no cambia nada
 
+Escenario: HU-10 Traspaso mayor que el stock
+  Dado un producto con 10 unidades en la ubicación de origen
+  Cuando un operario intenta traspasar 12 a otra ubicación
+  Entonces se rechaza y no cambia ninguna ubicación
+
 Escenario: HU-11 Alerta de stock bajo
   Dado un producto con stock por encima de su mínimo
   Cuando una salida lo deja en el mínimo o por debajo
   Entonces se crea una alerta para el responsable de almacén
+
+Escenario: HU-11 Alerta ya activa
+  Dado un producto que ya tiene una alerta activa
+  Cuando otra salida lo deja de nuevo en el mínimo o por debajo
+  Entonces no se crea una segunda alerta para ese producto
 
 Escenario: HU-12 Historial filtrado
   Dado un historial con movimientos de varios productos
   Cuando el responsable filtra por un producto y exporta
   Entonces el archivo contiene exactamente lo que ve en pantalla
 
+Escenario: HU-12 Movimiento inalterable
+  Dado un movimiento confirmado en el historial
+  Cuando alguien intenta editarlo o borrarlo
+  Entonces se rechaza y la corrección se hace con un ajuste
+
 Escenario: HU-13 Etiqueta legible
   Dado un producto existente
   Cuando el responsable genera su etiqueta y alguien la escanea
   Entonces la aplicación identifica ese producto
 
+Escenario: HU-13 Ubicación con formato incorrecto
+  Dado una ubicación cuyo código no tiene el formato PAS-XX-EST-XX
+  Cuando el responsable intenta generar su etiqueta
+  Entonces se rechaza y no se genera la etiqueta
+
 Escenario: HU-14 Ajuste autorizado
   Dado un recuento que difiere del stock registrado
   Cuando el responsable de almacén autoriza el ajuste
   Entonces el stock se corrige y queda registrado como ajuste
+
+Escenario: HU-14 Ajuste sin autorizar
+  Dado un recuento que difiere del stock registrado
+  Cuando el ajuste no ha sido autorizado por el responsable de almacén
+  Entonces el stock no cambia
+
+Escenario: HU-15 Ticket válido
+  Dado un archivo de ticket con el formato correcto
+  Cuando un operario lo importa
+  Entonces se crean las entradas pendientes de confirmar
 
 Escenario: HU-15 Ticket inválido
   Dado un archivo de ticket con un formato incorrecto
@@ -336,10 +409,25 @@ Escenario: HU-16 Informe de reposición
   Cuando el responsable abre el informe de reposición
   Entonces solo aparecen los de stock bajo y sin stock
 
+Escenario: HU-16 Informe sin permiso
+  Dado un operario con sesión iniciada
+  Cuando intenta abrir el informe de reposición
+  Entonces el servidor rechaza la petición
+
 Escenario: HU-17 Contenido de una ubicación
   Dado una ubicación con varios productos
   Cuando un operario la consulta
   Entonces ve la lista de esos productos
+
+Escenario: HU-17 Ubicación no válida
+  Dado un código de ubicación que no tiene el formato PAS-XX-EST-XX
+  Cuando un operario la consulta
+  Entonces se le avisa y no se muestra ningún producto
+
+Escenario: HU-18 Mensaje enviado
+  Dado dos compañeros con sesión iniciada
+  Cuando uno envía un mensaje al otro
+  Entonces al otro le llega con el autor y la hora
 
 Escenario: HU-18 Mensaje privado
   Dado un mensaje enviado entre dos compañeros
@@ -350,6 +438,11 @@ Escenario: HU-19 Tarea asignada
   Dado un responsable que asigna una tarea a un operario
   Cuando el operario abre su agenda
   Entonces la tarea aparece en ella
+
+Escenario: HU-19 Asignación sin permiso
+  Dado un operario con sesión iniciada
+  Cuando intenta asignar una tarea a un compañero
+  Entonces el servidor rechaza la petición
 ```
 
 ### 2.3. Vinculación de historias y requisitos
@@ -1778,6 +1871,49 @@ Las consultas utilizarán parámetros mediante `PreparedStatement`, sin concaten
 | Existencias insuficientes | Rechazar el movimiento y conservar los datos. |
 | Error al guardar | Cancelar la transacción cuando corresponda y no comunicar éxito. |
 | Base no disponible | Informar de que la operación no pudo completarse. |
+
+**Formato común de errores**
+
+Todos los errores que la lógica de la aplicación comunica a la interfaz siguen un formato común con tres campos:
+
+| Campo | Tipo | Contenido |
+|---|---|---|
+| codigo | String | Identificador estable del error. |
+| mensaje | String | Explicación comprensible para el usuario. |
+| fecha | String | Fecha y hora del error en formato ISO 8601, con offset. |
+
+El código permite identificar la situación sin depender del texto del mensaje. La fecha corresponde al momento en que se registra el error.
+
+| Código | Situación | Mensaje para el usuario |
+|---|---|---|
+| CREDENCIALES_INVALIDAS | Fallo de autenticación. | No se ha podido iniciar sesión con las credenciales indicadas. |
+| ACCESO_DENEGADO | El usuario no tiene permiso. | No tienes permiso para realizar esta operación. |
+| DATOS_INVALIDOS | Una entrada incumple una validación. | Revisa los datos introducidos. |
+| STOCK_INSUFICIENTE | No hay unidades suficientes en el origen. | No hay existencias suficientes para completar el movimiento. |
+| BASE_DATOS_NO_DISPONIBLE | No se puede acceder a la base de datos. | No se ha podido acceder a los datos. Inténtalo de nuevo más tarde. |
+| ERROR_GUARDADO | La operación de escritura ha fallado. | No se ha podido guardar la información. |
+| ERROR_EXPORTACION | No se puede completar la exportación. | No se ha podido exportar el informe. |
+| ERROR_INTERNO | Fallo inesperado. | No se ha podido completar la operación. |
+
+```json
+{
+  "codigo": "STOCK_INSUFICIENTE",
+  "mensaje": "No hay existencias suficientes para completar el movimiento.",
+  "fecha": "2026-12-20T11:30:00+01:00"
+}
+```
+
+El ejemplo JSON solo documenta la estructura. No implica que exista una API web ni obliga a usar JSON dentro de la aplicación Java.
+
+**Tratamiento de los errores**
+
+- La lógica de la aplicación prepara el código, el mensaje y la fecha. La interfaz muestra el mensaje y permite consultar el código.
+- Un fallo de autenticación usa el mismo mensaje para un correo inexistente, una contraseña incorrecta o una cuenta inactiva.
+- Los mensajes no incluyen contraseñas, hashes, consultas SQL, rutas internas ni trazas de excepciones. Los detalles técnicos se registran por separado.
+- Si falla una operación, no se comunica que ha terminado correctamente. Si falla una escritura dentro de una transacción, se intenta revertirla antes de comunicar el error; si también falla la reversión, se registran los dos fallos y no se garantiza al usuario que los datos se hayan restaurado.
+- Una consulta válida sin resultados no es un error: se devuelve una colección vacía y la interfaz lo indica. La cancelación voluntaria tampoco se presenta como un fallo.
+
+Este diseño completa la incidencia INC-05. No acredita que el formato esté implementado; las comprobaciones se harán cuando se implemente y su aceptación queda pendiente de QA. El detalle está en `docs/security/DisenoSeguridad.md`.
 
 Los registros técnicos incluirán fecha, tipo de operación, identificador interno del usuario cuando proceda y resultado.
 
