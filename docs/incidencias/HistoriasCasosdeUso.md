@@ -1,7 +1,7 @@
 
-### 1.5. Historias de usuario
+### Historias de usuario
 
-#### 1.5.1. Redacción de las historias
+#### Redacción de las historias
 
 Los requisitos funcionales se han convertido en historias de usuario con el formato «Como [perfil], quiero [qué], para [por qué]» [2]. Hay una historia por requisito (HU-01 a HU-19) y se han revisado con los criterios INVEST [1]: independiente, negociable, valiosa, estimable, pequeña y testable.
 
@@ -29,7 +29,7 @@ Los requisitos funcionales se han convertido en historias de usuario con el form
 
 Como resultado de la revisión INVEST, la recepción, la expedición y el traspaso se han mantenido como historias separadas para que cada una pueda desarrollarse y probarse por su cuenta. La historia más grande es HU-07 (escaneo), porque Flutter es la tecnología que más esfuerzo de aprendizaje requiere para el equipo, según la valoración técnica realizada durante el proyecto; si en la estimación no cabe en un sprint, se dividirá en escanear y buscar el producto escaneado. HU-08, HU-09 y HU-10 dependen de HU-07, por lo que no son completamente independientes y se abordarán después de ella.
 
-#### 1.5.2. Criterios de aceptación
+#### Criterios de aceptación
 
 Cada historia tiene dos escenarios en lenguaje Gherkin con la estructura Dado / Cuando / Entonces [3]: el caso correcto y el caso de error. Los datos de los ejemplos son orientativos y pueden cambiar sin modificar la historia.
 
@@ -225,7 +225,7 @@ Escenario: HU-19 Asignación sin permiso
   Entonces el servidor rechaza la petición
 ```
 
-#### 1.5.3. Vinculación con los requisitos
+#### Vinculación con los requisitos
 
 Cada historia deriva del requisito funcional del mismo número, definido en el análisis de requisitos. La siguiente tabla recoge además la regla de negocio que más la condiciona y su prioridad MoSCoW. La relación entre requisitos y elementos derivados permite mantener la trazabilidad durante el desarrollo y la validación del sistema [5]. Los requisitos no funcionales afectan a todas las historias, por lo que no se repiten en cada fila.
 
@@ -251,7 +251,7 @@ Cada historia deriva del requisito funcional del mismo número, definido en el a
 | HU-18 | RF-18 | – | Could |
 | HU-19 | RF-19 | – | Could |
 
-#### 1.5.4. Diagramas de casos de uso
+#### Diagramas de casos de uso
 
 Las funcionalidades se han representado con diagramas de casos de uso de UML [4], que muestran quién usa el sistema y qué puede hacer cada perfil. Se han dividido en dos para facilitar la lectura, siguiendo el reparto del proyecto entre el panel de gestión de escritorio y la aplicación móvil: el de la Figura 1 recoge al administrador y a los responsables, y el de la Figura 2, a los operarios.
 
