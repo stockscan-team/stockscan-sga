@@ -61,7 +61,7 @@ Para la aplicación principal de escritorio se adopta el patrón **Modelo-Vista-
 | :--- | :--- |
 | **Desacoplamiento** | Permite modificar pantallas Swing o cambiar consultas SQL sin afectar al resto de capas. |
 | **Trabajo en paralelo** | Facilita la división del equipo por roles (UI/Frontend, Controladores, Backend/DAO y Base de Datos) sin bloqueos continuos. |
-| **Testabilidad** | Los eventos del componente visual y la lógica de negocio pueden probarse con JUnit (`StockScanE/test/`) de forma aislada respecto a la base de datos. |
+| **Testabilidad** | Los eventos del componente visual y la lógica de negocio pueden probarse con JUnit (`StockScanE/src/test/java/`) de forma aislada respecto a la base de datos. |
 | **Reutilización** | El componente visual propio (`stockscan-componente-1.0.0.jar`) se integra mediante un contrato estable de eventos (`StockScanEvent` y `StockScanListener`). |
 | **Mantenibilidad** | Centraliza el control de errores y transacciones en Backend/DAO, evitando duplicar lógica en cada formulario `.form`. |
 
@@ -75,7 +75,7 @@ Esta decisión evita sobreingeniería en la fase actual de prototipo funcional, 
 
 ## 3. Componentes y módulos del sistema
 
-### 3.1. Módulos de StockScanE (`StockScanE/src/com/stockscan/`)
+### 3.1. Módulos de StockScanE (`StockScanE/src/main/java/com/stockscan/`)
 
 | Módulo / Paquete | Elementos principales | Responsabilidad |
 | :--- | :--- | :--- |
@@ -99,7 +99,7 @@ Esta decisión evita sobreingeniería en la fase actual de prototipo funcional, 
 ### 3.3. Módulos de Base de Datos y Calidad
 
 - **Base de datos (`database/`):** `schema.sql` (definición de tablas y restricciones), `datos_prueba.sql`, `comprobacion_inicial.sql` y scripts de validación en `database/tests/` (`Prueba1_entrada.sql` a `Prueba4_traspaso_interno.sql`, integridad y actividad).
-- **Pruebas (`StockScanE/test/`, `StockScanM/test/`):** baterías JUnit sobre eventos/componentes de escritorio (`StockScanTest`, `PruebaBasePanel`, `PruebaFeedbackIntegrado`, etc.) y pruebas de formulario/sesión en Flutter (`login_test.dart`, `sesion_test.dart`).
+- **Pruebas (`StockScanE/src/test/java/`, `StockScanM/test/`):** baterías JUnit sobre eventos/componentes de escritorio (`StockScanTest`, `PruebaBasePanel`, `PruebaFeedbackIntegrado`, etc.) y pruebas de formulario/sesión en Flutter (`login_test.dart`, `sesion_test.dart`).
 
 ---
 
