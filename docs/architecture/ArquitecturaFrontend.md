@@ -87,6 +87,10 @@ Esta decisión evita sobreingeniería en la fase actual de prototipo funcional, 
 | **Modelo (`model`)** | `Producto`, `Estanteria`, `Movimiento`, `Alerta`, `Operario`, `MensajeChat` | Representación de las entidades de negocio del almacén. |
 | **Persistencia (`model.dao`)** | `DatabaseConnection`, `ProductoDAO` *(y futuros DAOs de movimientos, usuarios, etc.)* | Apertura centralizada de conexiones SQLite, ejecución de consultas parametrizadas y control transaccional. |
 
+**BasePanel**, **ComponenteStockScan**, **StockScanEvent** y **StockScanListener** se encuentran en el módulo "stockscan-componente", dentro de la carpeta "stockscan-componente/src/main/java/com/stockscan/view". StockScanE los utiliza como dependencia de Maven.
+
+El paquete **service** de StockScanE contiene la generación de informes: las clases **ServicioInformeInventario** y **TareaInformeInventario** y los paquetes **filtros**, **graficos**, **pdf**, **plantillas** y **totales**.
+
 ### 3.2. Módulos de StockScanM (`StockScanM/lib/`)
 
 | Módulo | Elementos principales | Responsabilidad |
