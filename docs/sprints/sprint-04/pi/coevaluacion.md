@@ -16,7 +16,7 @@
 ## Valoración individual y aportaciones clave
 * **Álvaro López:** 
 * **Carmen Monge:** 
-* **Ángel Luis Sánchez:** 
+* **Ángel Luis Sánchez:** En este sprint he hecho de Scrum Master, así que me he encargado de llevar las Daily y de tener el tablero al día, además de llevar la parte de frontend. Junto con Álvaro hice la 4.4: la visión general del sistema, la arquitectura software y cómo se comunican los componentes, y por mi parte me centré en el frontend. En la 4.6 elaboré la matriz de trazabilidad (4.6.1), que relaciona cada requisito con su diseño y sus pruebas, y con ella sacamos a la luz varias incoherencias y huecos que Carmen revisa en el cierre de calidad. Por último, preparé mi parte de la presentación y defensa del sprint.
 * **Elena Sáez:** 
  
 ## Retrospectiva
