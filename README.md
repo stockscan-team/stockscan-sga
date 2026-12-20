@@ -18,7 +18,7 @@
 
 *Proyecto Intermodular (PI) y Desarrollo de Interfaces (DII) — 2º DAM (Desarrollo de Aplicaciones Multiplataforma)*
 
-[Índice de Documentación](docs/README.md) · [Arquitectura MVC](docs/general/desarrollo_mvc.md) · [Backlog](docs/general/analisis_y_backlog.md) · [Código Fuente](StockScanE/)
+[Índice de Documentación](docs/README.md) · [Arquitectura MVC](docs/architecture/ArquitecturaFrontend.md) · [Backlog](docs/general/analisis_y_backlog.md) · [Código Fuente](StockScanE/)
 
 </div>
 
