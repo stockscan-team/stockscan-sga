@@ -2,7 +2,7 @@
 
 ##  Documentación General
 * [Análisis de Mercado y Product Backlog](general/analisis_y_backlog.md)
-* [Arquitectura y Desarrollo MVC / MVVM](general/desarrollo_mvc.md)
+* [Arquitectura y Desarrollo MVC / MVVM](architecture/ArquitecturaFrontend.md)
 
 ##  Seguimiento por Sprints (DII y PI)
 
