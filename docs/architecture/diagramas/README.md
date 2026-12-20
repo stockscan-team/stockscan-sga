@@ -24,3 +24,5 @@ npx -p @mermaid-js/mermaid-cli mmdc -i diagrama.mmd -o docs/architecture/diagram
 ```
 
 `diagrama.mmd` es un archivo temporal con el bloque Mermaid copiado del documento fuente.
+
+El E/R del bloque 2 se exporta con el diseño ELK para que las etiquetas de las relaciones no se solapen con las tablas. Hay que añadir `-c elk.json`, donde `elk.json` contiene `{"layout":"elk"}`.
