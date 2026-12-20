@@ -436,3 +436,88 @@ Copias consistentes y alternativas:
 Consultas preparadas y parametrizadas:
 
 - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#defense-option-1-use-of-prepared-statements-with-parameterized-queries
+
+## Formato común de errores — INC-05
+
+He definido un formato común para comunicar los errores desde
+la lógica de la aplicación a la interfaz.
+
+### Campos del error
+
+| Campo | Tipo | Contenido |
+|---|---|---|
+| codigo | String | Identificador estable del error. |
+| mensaje | String | Explicación comprensible para el usuario. |
+| fecha | String | Fecha y hora del error en formato ISO 8601, con offset. |
+
+El código permite identificar la situación sin depender del
+texto del mensaje. La fecha corresponde al momento en que
+se registra el error.
+
+### Códigos previstos
+
+| Código | Situación | Mensaje para el usuario |
+|---|---|---|
+| CREDENCIALES_INVALIDAS | Fallo de autenticación. | No se ha podido iniciar sesión con las credenciales indicadas. |
+| ACCESO_DENEGADO | El usuario no tiene permiso. | No tienes permiso para realizar esta operación. |
+| DATOS_INVALIDOS | Una entrada incumple una validación. | Revisa los datos introducidos. |
+| STOCK_INSUFICIENTE | No hay unidades suficientes en el origen. | No hay existencias suficientes para completar el movimiento. |
+| BASE_DATOS_NO_DISPONIBLE | No se puede acceder a la base de datos. | No se ha podido acceder a los datos. Inténtalo de nuevo más tarde. |
+| ERROR_GUARDADO | La operación de escritura ha fallado. | No se ha podido guardar la información. |
+| ERROR_EXPORTACION | No se puede completar la exportación. | No se ha podido exportar el informe. |
+| ERROR_INTERNO | Fallo inesperado. | No se ha podido completar la operación. |
+
+### Ejemplo de representación
+
+```json
+{
+  "codigo": "STOCK_INSUFICIENTE",
+  "mensaje": "No hay existencias suficientes para completar el movimiento.",
+  "fecha": "2026-12-20T11:30:00+01:00"
+}
+```
+
+El ejemplo JSON documenta la estructura. No implica que exista
+una API web ni obliga a utilizar JSON para comunicar los errores
+dentro de la aplicación Java.
+
+### Tratamiento de los errores
+
+- La lógica de la aplicación prepara el código, el mensaje y la fecha.
+- La interfaz muestra el mensaje y permite consultar el código.
+- Un fallo de autenticación utiliza el mismo mensaje para un correo
+  inexistente, una contraseña incorrecta o una cuenta inactiva.
+- Los mensajes no incluyen contraseñas, hashes, consultas SQL,
+  rutas internas ni trazas de excepciones.
+- Los detalles técnicos necesarios se registran por separado,
+  sin incluir secretos ni datos personales innecesarios.
+- Si falla una operación, no se comunica que ha terminado correctamente.
+- Si falla una escritura dentro de una transacción, se intenta
+  revertirla antes de comunicar el error.
+- Si también falla la reversión, se conserva la información del fallo
+  original y se registra el fallo adicional. No se garantiza al usuario
+  que los datos hayan quedado restaurados.
+- Una consulta válida sin resultados no se considera un error:
+  se devuelve una colección vacía y la interfaz informa al usuario.
+- La cancelación voluntaria tampoco se presenta como un fallo del sistema.
+
+### Comprobaciones previstas
+
+Cuando se implemente este formato, comprobaré que:
+
+- Los errores contienen codigo, mensaje y fecha.
+- Los códigos corresponden a las situaciones documentadas.
+- La fecha utiliza el formato indicado.
+- Los mensajes no revelan información interna ni sensible.
+- Los fallos de autenticación no permiten distinguir si una cuenta existe.
+- La interfaz no muestra una confirmación de éxito cuando hay un error.
+- Las consultas sin resultados se distinguen de los fallos de acceso.
+- Los errores de escritura reciben el tratamiento transaccional previsto.
+
+### Alcance
+
+Este apartado completa el diseño del formato de errores solicitado
+en INC-05. No acredita que el formato ya esté implementado ni que
+las comprobaciones previstas se hayan ejecutado.
+
+La revisión y aceptación del diseño quedan pendientes de QA.
