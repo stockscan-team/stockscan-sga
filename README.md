@@ -14,7 +14,7 @@
 [![UI](https://img.shields.io/badge/UI-Java%20Swing%20%2B%20Design%20Tokens-007396?style=for-the-badge&logo=java&logoColor=white)](#)
 [![Database](https://img.shields.io/badge/SQLite-Persistencia%20Local-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Architecture](https://img.shields.io/badge/Arquitectura-MVC%20%2B%20DAO-2EA44F?style=for-the-badge)](#)
-[![Sprint](https://img.shields.io/badge/Estado-Sprint%2003%20En%20Curso-success?style=for-the-badge)](#)
+[![Sprint](https://img.shields.io/badge/Estado-Sprint%2004%20En%20Curso-success?style=for-the-badge)](#)
 
 *Proyecto Intermodular (PI) y Desarrollo de Interfaces (DII) — 2º DAM (Desarrollo de Aplicaciones Multiplataforma)*
 
