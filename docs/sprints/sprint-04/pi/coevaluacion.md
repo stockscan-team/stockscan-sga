@@ -12,7 +12,7 @@
 | **Álvaro López** | 9.5 | - | - | - | **-** |
 | **Elena Sáez** | 9.5 | - | - | - | **-** |
 | **Ángel Luis Sánchez** | 9.5 | - | - | - | **-** |
- 
+
 ## Valoración individual y aportaciones clave
 * **Álvaro López:** 
 * **Carmen Monge:** En este sprint he sido la DevOps & QA Engineer del equipo y me he encargado del cierre de calidad de la tarea 4.6. He verificado la Definition of Done sobre todos los entregables. Registré trece incumplimientos y fui comprobando con cada compañero que se corregían, hasta cumplir los cinco criterios del SOW. Con Ángel he revisado que los diagramas coincidieran con el modelo de datos y he corregido los errores de documentación que encontramos. También he ejecutado y verificado el script DDL en SQLite con todos los scripts de prueba, he revisado la seguridad del diseño y del código, y he comprobado los Pull Requests del sprint. Al final he integrado los entregables en develop mediante un Pull Request revisado por todo el equipo y he creado la etiqueta v0.4.0. Además, he añadido ".env.example", he completado la plantilla de Pull Request y he pasado mis tareas a la memoria. Destaco que he documentado cada revisión con evidencias en su issue y que he propuesto revisar cada Pull Request antes de fusionarlo.
