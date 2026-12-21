@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=LR; splines=true; nodesep=0.3; ranksep=1.6; newrank=true; labelloc=t; fontsize=18; fontname="Helvetica";
+  label="App móvil: operarios del almacén\n ";
+  node [fontname="Helvetica", fontsize=11]; edge [penwidth=1.8, arrowhead=none];
+  node [shape=box, style="rounded,filled", penwidth=1.5, fontsize=12, margin="0.18,0.1"];
+  usu [label="Usuario", fillcolor="#F2F3F4", color="#5D6D7E", style="rounded,filled,dashed"];
+  ope [label="Operario", fillcolor="#F2F3F4", color="#5D6D7E", style="rounded,filled,dashed"];
+  rec [label="Operario\nde recepción", fillcolor="#D5F5E3", color="#1E8449"];
+  alm [label="Operario\nde almacén", fillcolor="#D5F5E3", color="#1E8449"];
+  exp [label="Operario\nde expedición", fillcolor="#D5F5E3", color="#1E8449"];
+  {rank=same; usu; ope; rec; alm; exp;}
+  subgraph cluster_a { label="Consulta"; style="rounded,filled"; fillcolor="#EBF5FB"; color="#AED6F1"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#1B4F72"];
+    cu01 [label="Iniciar y cerrar sesión"]; cu04 [label="Consultar stock"]; cu05 [label="Ver estado del producto"]; cu17 [label="Consultar ubicaciones"]; }
+  subgraph cluster_c { label="Escaneo y movimientos"; style="rounded,filled"; fillcolor="#EAFAF1"; color="#A9DFBF"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#1E8449"];
+    cu07 [label="Escanear código"]; cu08 [label="Registrar entrada"]; cu09 [label="Registrar salida"]; cu10 [label="Registrar traspaso"]; cu15 [label="Importar tickets\nde proveedor"]; }
+  subgraph cluster_e { label="Organización"; style="rounded,filled"; fillcolor="#F5EEF8"; color="#D2B4DE"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor=white, color="#7D3C98"];
+    cu18 [label="Enviar mensajes"]; cu19 [label="Consultar turnos\ny tareas"]; }
+  edge [arrowhead=empty, color="#5D6D7E", penwidth=1.4, style=dashed, constraint=false];
+  ope -> usu; rec -> ope; alm -> ope; exp -> ope;
+  edge [arrowhead=none, style=solid, penwidth=1.8, constraint=true];
+  usu -> {cu01 cu04 cu05 cu17 cu18} [color="#5D6D7E"];
+  ope -> {cu07 cu19} [color="#1E8449"];
+  rec -> {cu15 cu08} [color="#1E8449"];
+  alm -> {cu08 cu09 cu10} [color="#1E8449"];
+  exp -> cu09 [color="#1E8449"];
+}

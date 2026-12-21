@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<csvDataAdapter class="net.sf.jasperreports.data.csv.CsvDataAdapterImpl">
+ <name>Inventario CSV preparado</name>
+ <!-- El CSV está en el classpath mediante la carpeta datos. -->
+ <fileName>inventario_prueba.csv</fileName>
+ <recordDelimiter>
+</recordDelimiter>
+ <fieldDelimiter>,</fieldDelimiter>
+ <useFirstRowAsHeader>true</useFirstRowAsHeader>
+ <columnNames>codigo</columnNames><columnNames>producto</columnNames><columnNames>almacen</columnNames><columnNames>existencias</columnNames>
+ <encoding>UTF-8</encoding>
+ <queryExecuterMode>false</queryExecuterMode>
+</csvDataAdapter>

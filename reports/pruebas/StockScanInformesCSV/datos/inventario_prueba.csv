@@ -1,0 +1,6 @@
+codigo,producto,almacen,existencias
+PR-001,Tornillos M6,Principal,120
+PR-002,Guantes de trabajo,Principal,35
+PR-003,Cajas de embalaje,Principal,0
+PR-001,Tornillos M6,Secundario,40
+PR-004,Cinta adhesiva,Secundario,18
