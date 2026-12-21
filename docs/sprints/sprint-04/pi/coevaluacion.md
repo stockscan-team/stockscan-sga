@@ -8,10 +8,10 @@
 
 | Miembro evaluado | Evalúa: Carmen Monge | Evalúa: Álvaro López | Evalúa: Elena Saez | Evalúa: Angel Luis | Media Final |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Carmen Monge** | 9.5 | - | - | - | **-** |
-| **Álvaro López** | 9.5 | - | - | - | **-** |
-| **Elena Sáez** | 9.5 | - | - | - | **-** |
-| **Ángel Luis Sánchez** | 9.5 | - | - | - | **-** |
+| **Carmen Monge** | 9.5 | - | - | 9.5 | **-** |
+| **Álvaro López** | 9.5 | - | - | 9.5 | **-** |
+| **Elena Sáez** | 9.5 | - | - | 9.5 | **-** |
+| **Ángel Luis Sánchez** | 9.5 | - | - | 9.5 | **-** |
 
 ## Valoración individual y aportaciones clave
 * **Álvaro López:** 
