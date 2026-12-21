@@ -116,6 +116,7 @@ Elena Sáez · Ángel Luis Sánchez
     - [6.8.5. Contenido de la versión](#685-contenido-de-la-versión)
   - [6.9. Revisión y finalización del SOW](#69-revisión-y-finalización-del-sow)
   - [6.10. Entrega en Classroom](#610-entrega-en-classroom)
+  - [6.11. Aportación individual de Álvaro López de San Román](#611-aportación-individual-de-álvaro-lópez-de-san-román)
 - [7. Referencias](#7-referencias)
 
 ---
@@ -2770,6 +2771,69 @@ La versión reúne los entregables de las tareas 4.1 a 4.6: requisitos, historia
 **Responsable: Ángel Luis Sánchez** · Issue [#222](https://github.com/stockscan-team/stockscan-sga/issues/222).
 
 > **Pendiente de incorporar:** la fecha de entrega, los archivos entregados y el enlace a la versión etiquetada. La tarea sigue abierta.
+
+---
+
+### 6.11. Aportación individual de Álvaro López de San Román
+
+**Rol en el Sprint 04:** Backend y Data Lead.
+
+Durante este sprint me he encargado del diseño de la base de datos, la organización del acceso a datos y la parte de backend del diseño de seguridad. Mi objetivo ha sido definir cómo se guarda y consulta la información de StockScan y qué comprobaciones necesita cada operación antes de incorporarla a la aplicación.
+
+#### 6.11.1. Diseño y organización de los datos
+
+He preparado el modelo conceptual, el modelo lógico y el esquema físico de SQLite. He organizado los diagramas en dos bloques para facilitar su lectura: inventario y equipo/comunicación. Ambos representan una misma base de datos; las entidades compartidas no son tablas duplicadas.
+
+He definido las relaciones entre almacenes, ubicaciones, categorías, productos y movimientos. El catálogo de productos es común a la empresa y la tabla `producto_almacen` permite establecer los límites de stock de cada producto en cada almacén.
+
+He planteado las existencias como un resultado del historial de movimientos. Una entrada suma unidades en el destino, una salida las resta del origen y un traspaso registra ambas ubicaciones en una única fila. De esta forma, no mantengo una segunda cantidad de stock independiente del historial.
+
+El script `database/schema.sql` reúne las tablas, las claves, las restricciones, los índices, las vistas y los triggers. He separado los datos ficticios del script de creación y he documentado las comprobaciones previstas para poder repetirlas sobre una base de pruebas.
+
+La ejecución independiente realizada por Carmen está recogida en el apartado 6.4: se crearon 11 tablas, 3 vistas, 8 triggers y 16 índices. Las operaciones comprobadas produjeron los saldos esperados y las consultas de integridad no detectaron incidencias. Estos resultados corresponden a las pruebas documentadas, no a todas las funcionalidades futuras de la aplicación.
+
+He documentado el significado y las reglas de varios campos. El diccionario completo, campo a campo, queda pendiente para un sprint posterior, tal como recoge el cierre de QA.
+
+#### 6.11.2. Arquitectura y acceso a datos
+
+He definido las responsabilidades de los controladores, los objetos del modelo, los DAO y `DatabaseConnection`. Los controladores validan y coordinan; los DAO ejecutan consultas parametrizadas; la clase de conexión centraliza la apertura y configuración de SQLite.
+
+He elaborado los diagramas de comunicación entre componentes y las secuencias de consulta de inventario y registro de movimientos. También he explicado el reparto de validaciones y el tratamiento de las transacciones: la aplicación solo debe comunicar un guardado correcto después de confirmar los cambios.
+
+He diferenciado una acción visual del resultado de persistencia. Recibir un `StockScanEvent` no demuestra que los datos se hayan guardado: el controlador debe esperar al resultado de la operación.
+
+Este trabajo describe el comportamiento previsto. La presencia de `ProductoDAO`, `DatabaseConnection` y `StockController` en el proyecto no acredita que su lógica esté integrada con el esquema definitivo. También he dejado documentado que el archivo SQLite local no se comparte automáticamente con la aplicación móvil.
+
+#### 6.11.3. Seguridad, validaciones y errores
+
+He preparado la propuesta de autenticación, sesión y autorización, junto con la matriz de permisos de backend. He definido las comprobaciones previas a las operaciones y la necesidad de obtener el usuario responsable desde la sesión.
+
+En colaboración con Carmen, he documentado las medidas previstas para limitar el uso de datos personales y separar los mensajes de la interfaz de los registros técnicos. La revisión de seguridad y las medidas operativas del entorno corresponden a su parte de DevOps y QA.
+
+He completado el formato común de errores con los campos `codigo`, `mensaje` y `fecha`. He incluido situaciones de validación, permisos, stock insuficiente, acceso a datos, guardado y exportación. Los mensajes dirigidos al usuario no deben mostrar contraseñas, hashes, SQL ni detalles internos.
+
+También he definido que una consulta sin coincidencias devuelve una colección vacía y que una operación fallida nunca debe anunciarse como correcta. El formato de errores está documentado; su implementación y sus pruebas se realizarán en las tareas correspondientes.
+
+#### 6.11.4. Correcciones y coordinación con el equipo
+
+Tras la revisión de Carmen, he corregido los diagramas para incluir el campo `descripcion` de `TAREA` y representar su relación con `PRODUCTO_ALMACEN`. También he incorporado la extensión `.md` a los archivos de los diagramas y he completado el diseño del formato de errores.
+
+| Aportación | Dónde se desarrolla en esta memoria | Evidencia registrada |
+|---|---|---|
+| Modelo de datos, DDL y plan de comprobación | Apartados 3.1–3.6 | Issue [#173](https://github.com/stockscan-team/stockscan-sga/issues/173), `database/schema.sql` y `database/tests/`. |
+| Arquitectura de backend y diagramas de secuencia | Apartados 4.3–4.5 | Issue [#171](https://github.com/stockscan-team/stockscan-sga/issues/171) y `docs/architecture/ArquitecturaBackend.md`. |
+| Propuesta de seguridad y validaciones | Apartados 5.1, 5.2, 5.3, 5.6 y 5.7 | Issue [#174](https://github.com/stockscan-team/stockscan-sga/issues/174) y `docs/security/DisenoSeguridad.md`. |
+| Corrección de los diagramas E/R | Apartados 6.2 y 6.3 | Pull request [#239](https://github.com/stockscan-team/stockscan-sga/pull/239). |
+| Formato común de errores | Apartado 5.6 | Pull request [#240](https://github.com/stockscan-team/stockscan-sga/pull/240). |
+| Verificación independiente del DDL | Apartado 6.4 | Resultados y capturas de Carmen, issue [#216](https://github.com/stockscan-team/stockscan-sga/issues/216). |
+
+Las diferencias funcionales agrupadas en INC-02 permanecen aplazadas por decisión del equipo. No las presento como resueltas: deberán unificarse al implementar las funciones afectadas, incluyendo las reglas de stock, las credenciales, el chat, los perfiles y los fichajes.
+
+#### 6.11.5. Valoración personal
+
+Mi principal aportación ha sido dejar una base documentada para implementar las operaciones de inventario y revisar su coherencia entre requisitos, diagramas y SQL. He procurado distinguir lo diseñado, lo comprobado y lo pendiente, para que el equipo pueda continuar sin confundir documentación con funcionalidad terminada.
+
+La revisión conjunta me ha servido para detectar diferencias entre documentos y corregir relaciones que no estaban representadas correctamente. Para el siguiente sprint, debo completar el diccionario de datos, participar en la unificación de las decisiones pendientes y adaptar el acceso a datos al modelo que apruebe el equipo.
 
 ---
 
