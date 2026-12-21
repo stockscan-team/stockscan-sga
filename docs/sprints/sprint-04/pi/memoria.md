@@ -73,10 +73,35 @@ Elena Sáez · Ángel Luis Sánchez
     - [6.1.6. Resultados: cobertura, incoherencias y huecos](#616-resultados-cobertura-incoherencias-y-huecos)
     - [6.1.7. Mantenimiento de la matriz](#617-mantenimiento-de-la-matriz)
   - [6.2. Verificación de la Definition of Done](#62-verificación-de-la-definition-of-done)
+    - [6.2.1. Resultado](#621-resultado)
+    - [6.2.2. Alcance](#622-alcance)
+    - [6.2.3. Compilación y pruebas](#623-compilación-y-pruebas)
+    - [6.2.4. Revisión de cada criterio](#624-revisión-de-cada-criterio)
+    - [6.2.5. Incumplimientos](#625-incumplimientos)
+    - [6.2.6. Cierre de la verificación](#626-cierre-de-la-verificación)
+    - [6.2.7. Tareas a futuro](#627-tareas-a-futuro)
   - [6.3. Revisión de diagramas y documentación](#63-revisión-de-diagramas-y-documentación)
+    - [6.3.1. Resultado](#631-resultado)
+    - [6.3.2. Diagramas revisados](#632-diagramas-revisados)
+    - [6.3.3. Correspondencia entre el modelo de datos y el DDL](#633-correspondencia-entre-el-modelo-de-datos-y-el-ddl)
+    - [6.3.4. Errores corregidos](#634-errores-corregidos)
+    - [6.3.5. Pendiente o aplazado](#635-pendiente-o-aplazado)
   - [6.4. Verificación del script DDL](#64-verificación-del-script-ddl)
+    - [6.4.1. Resultado de la ejecución](#641-resultado-de-la-ejecución)
+    - [6.4.2. Comprobación de la estructura](#642-comprobación-de-la-estructura)
+    - [6.4.3. Errores encontrados](#643-errores-encontrados)
   - [6.5. Revisión de requisitos de seguridad](#65-revisión-de-requisitos-de-seguridad)
+    - [6.5.1. Registro de la revisión](#651-registro-de-la-revisión)
+    - [6.5.2. Alcance](#652-alcance)
+    - [6.5.3. Revisión de cada punto](#653-revisión-de-cada-punto)
+    - [6.5.4. Observaciones](#654-observaciones)
+    - [6.5.5. Vulnerabilidades](#655-vulnerabilidades)
   - [6.6. Comprobación de Pull Requests](#66-comprobación-de-pull-requests)
+    - [6.6.1. Resultado](#661-resultado)
+    - [6.6.2. Pull Requests de los entregables](#662-pull-requests-de-los-entregables)
+    - [6.6.3. Comprobación de los cambios](#663-comprobación-de-los-cambios)
+    - [6.6.4. Contenido subido directamente a main](#664-contenido-subido-directamente-a-main)
+    - [6.6.5. Incumplimiento y solución](#665-incumplimiento-y-solución)
   - [6.7. Verificación de la integración en develop](#67-verificación-de-la-integración-en-develop)
   - [6.8. Etiquetado de la versión v0.4.0](#68-etiquetado-de-la-versión-v040)
   - [6.9. Revisión y finalización del SOW](#69-revisión-y-finalización-del-sow)
@@ -91,13 +116,11 @@ Elena Sáez · Ángel Luis Sánchez
 
 Este apartado define quién va a usar StockScan SGA, qué tiene que hacer la aplicación, con qué condiciones de calidad y en qué orden se va a desarrollar. Es la base del resto del sprint: las historias de usuario (apartado 2), el diseño de datos (apartado 3), la arquitectura (apartado 4), la seguridad (apartado 5) y la matriz de trazabilidad (apartado 6) parten de estos identificadores.
 
-> **Pendiente de incorporar:** la lista de fuentes que Elena consultó para este apartado. En la issue aparecen citas numeradas, pero no se publicó la lista, así que de momento se han retirado los números del texto.
-
 ### 1.1. Identificación de usuarios y perfiles
 
 **Aportación: Elena Sáez.**
 
-Se ha partido de las funciones reales de un almacén y de los permisos que separan los SGA habituales. Hay tres decisiones de entrada:
+Se ha partido de las funciones reales de un almacén y de los permisos que separan los SGA habituales [1]. Hay tres decisiones de entrada:
 
 - **No hay perfil «Invitado».** StockScan es de uso interno: todo acceso exige iniciar sesión (RF-01).
 - **Dirección, proveedores y transportistas no son usuarios.** Son partes interesadas, pero no usan la aplicación.
@@ -105,12 +128,12 @@ Se ha partido de las funciones reales de un almacén y de los permisos que separ
 
 | ID | Perfil | Qué hace | Alcance |
 |---|---|---|---|
-| USR-01 | Administrador | Gestiona cuentas, roles y parámetros. | Configuración y usuarios. |
-| USR-02 | Responsable de almacén | Supervisa movimientos, asigna tareas y revisa alertas e historial. | Consulta completa; autoriza ajustes. |
-| USR-03 | Responsable de inventario | Hace recuentos y propone ajustes. | Consulta y recuentos; ajustes autorizados por USR-02. |
-| USR-04 | Operario de recepción | Registra y confirma las entradas. | Solo sus recepciones pendientes. |
-| USR-05 | Operario de almacén | Ubica, traslada y registra movimientos. | Movimientos y tareas asignadas. |
-| USR-06 | Operario de expedición | Verifica y confirma las salidas. | Salidas asignadas. |
+| USR-01 | Administrador | Gestiona cuentas, roles y parámetros [1]. | Configuración y usuarios. |
+| USR-02 | Responsable de almacén | Supervisa movimientos, asigna tareas y revisa alertas e historial [1], [2]. | Consulta completa; autoriza ajustes. |
+| USR-03 | Responsable de inventario | Hace recuentos y propone ajustes [1]. | Consulta y recuentos; ajustes autorizados por USR-02. |
+| USR-04 | Operario de recepción | Registra y confirma las entradas [1]. | Solo sus recepciones pendientes. |
+| USR-05 | Operario de almacén | Ubica, traslada y registra movimientos [1]. | Movimientos y tareas asignadas. |
+| USR-06 | Operario de expedición | Verifica y confirma las salidas [1]. | Salidas asignadas. |
 
 Los operarios (USR-04 a USR-06) trabajan con la aplicación móvil. USR-01 a USR-03 usan el panel de gestión de escritorio. La matriz de permisos detallada se elabora en el diseño de seguridad (apartado 5.2) a partir de estos seis perfiles.
 
@@ -118,7 +141,7 @@ Los operarios (USR-04 a USR-06) trabajan con la aplicación móvil. USR-01 a USR
 
 **Aportación: Elena Sáez.**
 
-Cada requisito funcional es atómico y lleva un criterio que permite comprobar si está cumplido. Los módulos corresponden a las secciones de la aplicación: Acceso, Equipo, Stock, Escaneo, Movimientos, Alertas, Trazabilidad, Etiquetas, Inventario, Tickets, Informes, Mapa, Chat y Agenda.
+Cada requisito funcional es atómico y lleva un criterio que permite comprobar si está cumplido [3], [4]. Los módulos corresponden a las secciones de la aplicación: Acceso, Equipo, Stock, Escaneo, Movimientos, Alertas, Trazabilidad, Etiquetas, Inventario, Tickets, Informes, Mapa, Chat y Agenda.
 
 | ID | Módulo | Requisito | Perfiles | Se da por bueno si… |
 |---|---|---|---|---|
@@ -146,26 +169,26 @@ Cada requisito funcional es atómico y lleva un criterio que permite comprobar s
 
 **Aportación: Elena Sáez.**
 
-Cada requisito no funcional tiene una métrica y una forma de medirla. Lo marcado como *orientativo* procede de la selección de métricas del proyecto, que lo plantea como un objetivo inicial que habrá que validar con pruebas.
+Cada requisito no funcional tiene una métrica y una forma de medirla [3]. Lo marcado como *orientativo* procede de la selección de métricas del proyecto, que lo plantea como un objetivo inicial que habrá que validar con pruebas.
 
 | ID | Requisito | Umbral y cómo se comprueba |
 |---|---|---|
 | RNF-01 | Rendimiento | ≤ 1000 ms al confirmar; percentil 95 < 2 s en el resto (orientativo). Cronometrado en hoja de cálculo. |
-| RNF-02 | Contraseñas con hash y *salt* | Argon2id (≥ 19 MiB, 2 iteraciones, paralelismo 1); bcrypt ≥ 10 solo si no hay Argon2id. Revisión de la tabla de usuarios. |
-| RNF-03 | Acceso a datos y comunicaciones seguros | 0 accesos directos a SQLite; consultas parametrizadas; TLS ≥ 1.2. Revisión en cada *Pull Request* y prueba con texto malicioso. |
-| RNF-04 | Protección de datos | Cada dato personal con finalidad y plazo documentados. Revisión documental. |
+| RNF-02 | Contraseñas con hash y *salt* | Argon2id (≥ 19 MiB, 2 iteraciones, paralelismo 1); bcrypt ≥ 10 solo si no hay Argon2id [5]. Revisión de la tabla de usuarios. |
+| RNF-03 | Acceso a datos y comunicaciones seguros [6] | 0 accesos directos a SQLite; consultas parametrizadas; TLS ≥ 1.2. Revisión en cada *Pull Request* y prueba con texto malicioso. |
+| RNF-04 | Protección de datos | Cada dato personal con finalidad y plazo documentados [7], [8]. Revisión documental. |
 | RNF-05 | Usabilidad | ≤ 3 interacciones por confirmación; satisfacción ≥ 80 % (orientativo). Pruebas con el prototipo de Figma. |
-| RNF-06 | Accesibilidad WCAG 2.2 AA | Contraste ≥ 4,5:1; 100 % manejable con teclado. Accessibility Insights y NVDA. |
+| RNF-06 | Accesibilidad WCAG 2.2 AA [9], [10] | Contraste ≥ 4,5:1; 100 % manejable con teclado [9]. Accessibility Insights y NVDA. |
 | RNF-07 | Compatibilidad | Android (Flutter 3.35.2) y JDK 21. Prueba en dispositivo real. |
-| RNF-08 | Integridad con SQLite | 0 diferencias entre stock y movimientos. Prueba con varios hilos. |
-| RNF-09 | Mantenibilidad | 100 % de cambios vía *Pull Request*; cobertura ≥ 80 % (orientativo). Historial de GitHub y SonarQube. |
+| RNF-08 | Integridad con SQLite [11] | 0 diferencias entre stock y movimientos. Prueba con varios hilos. |
+| RNF-09 | Mantenibilidad [3] | 100 % de cambios vía *Pull Request*; cobertura ≥ 80 % (orientativo). Historial de GitHub y SonarQube. |
 | RNF-10 | Copias de seguridad | Una copia restaurada es igual al original. Prueba de restauración. |
 
 ### 1.4. Definición de reglas de negocio
 
 **Aportación: Elena Sáez.**
 
-Las reglas de negocio son las normas del almacén, independientes de la tecnología. Las aplicará la capa de servicios de la aplicación, con el apoyo de las restricciones de la base de datos (apartado 3).
+Las reglas de negocio son las normas del almacén, independientes de la tecnología [3]. Las aplicará la capa de servicios de la aplicación, con el apoyo de las restricciones de la base de datos (apartado 3).
 
 | ID | Regla | Requisitos |
 |---|---|---|
@@ -176,7 +199,7 @@ Las reglas de negocio son las normas del almacén, independientes de la tecnolog
 | RN-05 | Ubicaciones con formato `PAS-XX-EST-XX`. | RF-04, 13, 17 |
 | RN-06 | Código de producto único. | RF-06, 07 |
 | RN-07 | Borrado lógico de usuarios y productos con historial. | RF-03, 06, 12 |
-| RN-08 | Los ajustes los autoriza el responsable de almacén. | RF-02, 14 |
+| RN-08 | Los ajustes los autoriza el responsable de almacén [1]. | RF-02, 14 |
 | RN-09 | Ningún escaneo cambia el stock sin confirmación; una entrada pendiente solo la edita su autor. | RF-07 a 10, 15 |
 | RN-10 | Una alerta activa como máximo por producto. | RF-11 |
 
@@ -184,7 +207,7 @@ Las reglas de negocio son las normas del almacén, independientes de la tecnolog
 
 **Aportación: Elena Sáez.**
 
-Los requisitos se han ordenado según lo que pasaría si no se llegara a hacerlos. Es una primera propuesta que el equipo revisa en la planificación.
+Los requisitos se han ordenado según lo que pasaría si no se llegara a hacerlos [12]. Es una primera propuesta que el equipo revisa en la planificación.
 
 | Prioridad | Qué entra | Cuándo | Valor de negocio (1-5) | Esfuerzo (1-5) |
 |---|---|---|---|---|
@@ -195,13 +218,13 @@ Los requisitos se han ordenado según lo que pasaría si no se llegara a hacerlo
 
 *Valor de negocio: 1 = aporta poco, 5 = imprescindible para la operativa del almacén. Esfuerzo: 1 = muy bajo, 5 = muy alto. Valores orientativos por grupo.*
 
-**Qué es imprescindible y por qué.** Lo que hace falta para que un operario pueda entrar, escanear un producto, confirmarlo y ver el stock actualizado. También entran aquí las alertas y el historial, porque el responsable de almacén los necesita para fiarse de los datos, y la seguridad básica, la velocidad al escanear (menos de 1 segundo) y que el stock no se descuadre. El escaneo es la parte que más cuesta, porque Flutter es nuevo para el equipo, y por eso se planifica desde el Sprint 5.
+**Qué es imprescindible y por qué.** Lo que hace falta para que un operario pueda entrar, escanear un producto, confirmarlo y ver el stock actualizado [2]. También entran aquí las alertas y el historial, porque el responsable de almacén los necesita para fiarse de los datos, y la seguridad básica, la velocidad al escanear (menos de 1 segundo) y que el stock no se descuadre. El escaneo es la parte que más cuesta, porque Flutter es nuevo para el equipo, y por eso se planifica desde el Sprint 5.
 
-**Qué puede esperar.** Traspasos, etiquetas, mapa e informes son útiles, pero tienen alternativas mientras tanto: un traspaso se puede registrar como una salida y una entrada, y las etiquetas se pueden preparar fuera de la aplicación. El chat, la agenda y la importación de tickets son lo primero que se recortaría si el calendario aprieta.
+**Qué puede esperar.** Traspasos, etiquetas, mapa e informes son útiles, pero tienen alternativas mientras tanto: un traspaso se puede registrar como una salida y una entrada, y las etiquetas se pueden preparar fuera de la aplicación. El chat, la agenda y la importación de tickets son lo primero que se recortaría si el calendario aprieta [12].
 
 **Lo que queda fuera.** Control de asistencia, pedidos de cliente, modo sin conexión, etiquetas RFID/NFC, publicación en tiendas de aplicaciones e integración con ERP o IA. Es demasiado para el tiempo disponible y no es necesario para el MVP.
 
-**Carga de trabajo.** Lo imprescindible supone el 59,5 % del esfuerzo estimado, justo por debajo del 60 % recomendado. El margen es pequeño, así que si el calendario aprieta se empezaría quitando RF-13, RF-17 y RNF-10. El reparto entre el Sprint 5 y el Sprint 6 es provisional hasta comprobar el avance real.
+**Carga de trabajo.** Lo imprescindible supone el 59,5 % del esfuerzo estimado, justo por debajo del 60 % recomendado [12]. El margen es pequeño, así que si el calendario aprieta se empezaría quitando RF-13, RF-17 y RNF-10. El reparto entre el Sprint 5 y el Sprint 6 es provisional hasta comprobar el avance real.
 
 **Aplazamiento del RF-19 (agenda).** El RF-19 permite asignar y consultar turnos y tareas: USR-02 las asigna desde el panel de gestión y los operarios (USR-04 a USR-06) las consultan en la aplicación móvil. Se da por bueno cuando la tarea asignada aparece en la agenda del operario.
 
@@ -221,7 +244,7 @@ En este apartado los requisitos funcionales del apartado 1 se convierten en hist
 
 **Aportación: Elena Sáez.**
 
-Los requisitos funcionales se han convertido en historias de usuario con el formato «Como [perfil], quiero [qué], para [por qué]» [1]. Hay una historia por requisito (HU-01 a HU-19) y se han revisado con los criterios INVEST [2]: independiente, negociable, valiosa, estimable, pequeña y testable.
+Los requisitos funcionales se han convertido en historias de usuario con el formato «Como [perfil], quiero [qué], para [por qué]» [13]. Hay una historia por requisito (HU-01 a HU-19) y se han revisado con los criterios INVEST [14]: independiente, negociable, valiosa, estimable, pequeña y testable.
 
 | ID | Historia |
 |---|---|
@@ -245,7 +268,7 @@ Los requisitos funcionales se han convertido en historias de usuario con el form
 | HU-18 | Como usuario, quiero enviar mensajes a mis compañeros dentro de la aplicación, para coordinarnos sin otras herramientas. |
 | HU-19 | Como operario, quiero ver mis turnos y tareas, para saber qué tengo que hacer cada día. |
 
-Como resultado de la revisión INVEST, la recepción, la expedición y el traspaso se han mantenido como historias separadas para que cada una pueda desarrollarse y probarse por su cuenta. La historia más grande es HU-07 (escaneo), porque Flutter es la tecnología que más esfuerzo de aprendizaje requiere para el equipo [3]; si en la estimación no cabe en un sprint, se dividirá en escanear y buscar el producto escaneado. HU-08, HU-09 y HU-10 dependen de HU-07, por lo que no son completamente independientes y se abordarán después de ella.
+Como resultado de la revisión INVEST, la recepción, la expedición y el traspaso se han mantenido como historias separadas para que cada una pueda desarrollarse y probarse por su cuenta. La historia más grande es HU-07 (escaneo), porque Flutter es la tecnología que más esfuerzo de aprendizaje requiere para el equipo [15]; si en la estimación no cabe en un sprint, se dividirá en escanear y buscar el producto escaneado. HU-08, HU-09 y HU-10 dependen de HU-07, por lo que no son completamente independientes y se abordarán después de ella.
 
 ### 2.2. Definición de criterios de aceptación (Gherkin)
 
@@ -449,7 +472,7 @@ Escenario: HU-19 Asignación sin permiso
 
 **Aportación: Elena Sáez.**
 
-Cada historia deriva del requisito funcional del mismo número, definido en el análisis de requisitos [5]. La siguiente tabla recoge además la regla de negocio que más la condiciona y su prioridad MoSCoW. Los requisitos no funcionales afectan a todas las historias, por lo que no se repiten en cada fila.
+Cada historia deriva del requisito funcional del mismo número, definido en el análisis de requisitos [16]. La siguiente tabla recoge además la regla de negocio que más la condiciona y su prioridad MoSCoW. Los requisitos no funcionales afectan a todas las historias, por lo que no se repiten en cada fila.
 
 | Historia | Requisito | Reglas | Prioridad |
 |---|---|---|---|
@@ -477,7 +500,7 @@ Cada historia deriva del requisito funcional del mismo número, definido en el a
 
 **Aportación: Elena Sáez.**
 
-Las funcionalidades se han representado con diagramas de casos de uso de UML [6], que muestran quién usa el sistema y qué puede hacer cada perfil. Se han dividido en dos para facilitar la lectura, siguiendo el reparto del proyecto entre el panel de gestión de escritorio y la aplicación móvil [3]: el de la Figura 2.1 recoge al administrador y a los responsables, y el de la Figura 2.2, a los operarios.
+Las funcionalidades se han representado con diagramas de casos de uso de UML [17], que muestran quién usa el sistema y qué puede hacer cada perfil. Se han dividido en dos para facilitar la lectura, siguiendo el reparto del proyecto entre el panel de gestión de escritorio y la aplicación móvil [15]: el de la Figura 2.1 recoge al administrador y a los responsables, y el de la Figura 2.2, a los operarios.
 
 ![Casos de uso del panel de gestión](https://github.com/stockscan-team/stockscan-sga/blob/main/docs/diagrams/casos_de_uso_gestion.png?raw=true)
 
@@ -487,7 +510,7 @@ Las funcionalidades se han representado con diagramas de casos de uso de UML [6]
 
 *Figura 2.2. Casos de uso de la aplicación móvil (operarios).*
 
-Los seis perfiles del proyecto aparecen como actores. Lo que comparten se ha agrupado en actores genéricos (*Usuario*, *Responsable* y *Operario*) mediante generalización, para no repetir las mismas relaciones. Los casos de uso se agrupan por zonas funcionales: acceso, catálogo y stock, control del almacén, escaneo y movimientos, y organización. No se ha representado el control de permisos por rol (HU-02), porque es una norma que se aplica en toda la aplicación y no una acción de un actor; tampoco hay actor «invitado», porque todo acceso exige iniciar sesión, ni actores externos, porque el proyecto no consume servicios de terceros [3]. Los diagramas se han elaborado con Graphviz [7].
+Los seis perfiles del proyecto aparecen como actores. Lo que comparten se ha agrupado en actores genéricos (*Usuario*, *Responsable* y *Operario*) mediante generalización, para no repetir las mismas relaciones. Los casos de uso se agrupan por zonas funcionales: acceso, catálogo y stock, control del almacén, escaneo y movimientos, y organización. No se ha representado el control de permisos por rol (HU-02), porque es una norma que se aplica en toda la aplicación y no una acción de un actor; tampoco hay actor «invitado», porque todo acceso exige iniciar sesión, ni actores externos, porque el proyecto no consume servicios de terceros [15]. Los diagramas se han elaborado con Graphviz [18].
 
 ### 2.5. Incorporación de diagramas al repositorio
 
@@ -500,7 +523,7 @@ Los diagramas de casos de uso están en la carpeta `docs/diagrams/` del reposito
 | [`casos_de_uso_gestion.png`](https://github.com/stockscan-team/stockscan-sga/blob/main/docs/diagrams/casos_de_uso_gestion.png) | Panel de gestión: administrador y responsables. |
 | [`casos_de_uso_operarios.png`](https://github.com/stockscan-team/stockscan-sga/blob/main/docs/diagrams/casos_de_uso_operarios.png) | Aplicación móvil: operarios. |
 
-> **Pendiente de incorporar:** los ficheros fuente de Graphviz (`.dot`). En la carpeta solo están las dos imágenes PNG; para poder actualizar los diagramas cuando cambien los requisitos conviene subir también sus fuentes.
+Junto a cada imagen está su fuente de Graphviz, "[casos_de_uso_gestion.dot](https://github.com/stockscan-team/stockscan-sga/blob/main/docs/diagrams/casos_de_uso_gestion.dot)" y "[casos_de_uso_operarios.dot](https://github.com/stockscan-team/stockscan-sga/blob/main/docs/diagrams/casos_de_uso_operarios.dot)", para poder actualizar los diagramas cuando cambien los requisitos.
 
 ---
 
@@ -803,7 +826,7 @@ erDiagram
     USUARIO ||--o{ TAREA : realiza
     ALMACEN ||--o{ TAREA : contiene
     UBICACION |o--o{ TAREA : localiza
-    PRODUCTO |o--o{ TAREA : relaciona
+    PRODUCTO_ALMACEN |o--o{ TAREA : relaciona
     USUARIO ||--o{ FICHAJE : registra
     ALMACEN ||--o{ FICHAJE : localiza
     USUARIO ||--o{ MENSAJE : escribe
@@ -860,9 +883,11 @@ erDiagram
         text codigo
     }
 
-    PRODUCTO {
-        integer id_producto PK
-        text nombre
+    PRODUCTO_ALMACEN {
+        integer id_producto PK, FK
+        integer id_almacen PK, FK
+        integer stock_minimo
+        integer stock_maximo
     }
 ```
 
@@ -872,7 +897,7 @@ La relación con Ubicación también utiliza el almacén para impedir que una ta
 
 **Normalización**
 
-Se ha utilizado como referencia la explicación de normalización de Microsoft [8].
+Se ha utilizado como referencia la explicación de normalización de Microsoft [19].
 
 | Forma normal | Aplicación en el diseño |
 |---|---|
@@ -900,11 +925,11 @@ El historial de movimientos no se modifica ni se elimina mediante las operacione
 
 Se utiliza SQLite para esta primera versión.
 
-El esquema requiere SQLite 3.37.0 o posterior porque emplea tablas `STRICT`, que comprueban que los valores puedan almacenarse con el tipo declarado [9].
+El esquema requiere SQLite 3.37.0 o posterior porque emplea tablas `STRICT`, que comprueban que los valores puedan almacenarse con el tipo declarado [20].
 
 El controlador JDBC utilizado por la aplicación Java deberá incorporar una versión de SQLite compatible con este requisito.
 
-SQLite permite trabajar con un archivo local. No proporciona por sí mismo la sincronización entre el escritorio y el móvil. Además, admite un único escritor simultáneo, por lo que su adecuación deberá revisarse si aumenta significativamente la concurrencia [10].
+SQLite permite trabajar con un archivo local. No proporciona por sí mismo la sincronización entre el escritorio y el móvil. Además, admite un único escritor simultáneo, por lo que su adecuación deberá revisarse si aumenta significativamente la concurrencia [21].
 
 **Tipos y convenciones**
 
@@ -920,7 +945,7 @@ SQLite permite trabajar con un archivo local. No proporciona por sí mismo la si
 
 Los códigos de barras se guardan como texto para conservar los ceros iniciales.
 
-Las fechas se convierten al formato y zona horaria adecuados al mostrarlas. Para revisar una fecha en UTC puede utilizarse [11]:
+Las fechas se convierten al formato y zona horaria adecuados al mostrarlas. Para revisar una fecha en UTC puede utilizarse [22]:
 
 ```sql
 SELECT datetime(fecha, 'unixepoch')
@@ -929,9 +954,9 @@ FROM movimiento;
 
 **Restricciones**
 
-El script aplica `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `UNIQUE`, `CHECK` y `DEFAULT` para definir la estructura y las condiciones de los datos [12].
+El script aplica `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `UNIQUE`, `CHECK` y `DEFAULT` para definir la estructura y las condiciones de los datos [23].
 
-Las claves foráneas deben activarse y comprobarse en cada conexión, antes de iniciar una transacción [13]:
+Las claves foráneas deben activarse y comprobarse en cada conexión, antes de iniciar una transacción [24]:
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -944,7 +969,7 @@ Las referencias usan `ON DELETE RESTRICT`. No se aplican borrados automáticos e
 
 **Reglas automáticas**
 
-Las reglas que requieren consultar otras filas o proteger el historial se implementan mediante triggers [14].
+Las reglas que requieren consultar otras filas o proteger el historial se implementan mediante triggers [25].
 
 | Trigger | Finalidad |
 |---|---|
@@ -1004,7 +1029,7 @@ Este archivo contiene las instrucciones para crear las once tablas, los índices
 
 Los datos ficticios de demostración se mantienen separados del esquema, dentro de `database/`, para poder crear la estructura sin cargar ejemplos automáticamente.
 
-Para revisar su ejecución se utiliza DB Browser for SQLite, que permite abrir la base, examinar su estructura y ejecutar consultas [15].
+Para revisar su ejecución se utiliza DB Browser for SQLite, que permite abrir la base, examinar su estructura y ejecutar consultas [26].
 
 El script no debe ejecutarse de nuevo sobre una base que ya contenga las tablas del proyecto.
 
@@ -1062,7 +1087,7 @@ Las instrucciones de verificación se documentan en `docs/`. El esquema y los da
 
 **Comprobaciones de integridad**
 
-Se ejecutarán las siguientes consultas [16]:
+Se ejecutarán las siguientes consultas [27]:
 
 ```sql
 PRAGMA foreign_key_check;
@@ -1091,7 +1116,7 @@ Las pruebas del plan se han guardado como scripts en `database/tests/` para pode
 | `PruebasActividad.sql` | Vaciado de una ubicación inactiva y rechazo de entradas en ella. |
 | `Comprobación-de_integridad.sql` | `PRAGMA foreign_key_check` e `integrity_check`. |
 
-> **Pendiente de incorporar:** los resultados y las capturas de la ejecución de esta versión del esquema. Se recogerán en la verificación del script DDL del apartado 6.4.
+Los resultados y las capturas de la ejecución de esta versión del esquema se recogen en el apartado 6.4.
 
 ### 3.5. Elaboración del diccionario de datos
 
@@ -1134,7 +1159,7 @@ Estos ejemplos muestran cómo debe interpretarse el diccionario, pero no sustitu
 
 **Mantenimiento**
 
-Para revisar la estructura real se utilizarán las consultas de metadatos de SQLite [16]:
+Para revisar la estructura real se utilizarán las consultas de metadatos de SQLite [27]:
 
 ```sql
 PRAGMA table_info(producto);
@@ -1196,7 +1221,7 @@ Se conservarán capturas de:
 - La retirada de stock desde una ubicación inactiva.
 - Las comprobaciones de integridad.
 
-Los resultados se completarán después de ejecutar esta versión del esquema. Las pruebas de versiones anteriores no se utilizarán como evidencia de las reglas actuales.
+Los resultados de la ejecución de esta versión del esquema se recogen en el apartado 6.4. Las pruebas de versiones anteriores no se utilizarán como evidencia de las reglas actuales.
 
 | Elemento | Estado de esta memoria |
 |---|---|
@@ -1205,7 +1230,7 @@ Los resultados se completarán después de ejecutar esta versión del esquema. L
 | Modelo físico y DDL | Definidos en el script correspondiente. |
 | Diccionario de datos | Documentado junto al esquema. |
 | Plan de verificación | Definido. |
-| Ejecución local de esta versión | Pendiente de incorporar resultados y evidencias. |
+| Ejecución local de esta versión | Realizada. Resultados en el apartado 6.4. |
 | Revisión del equipo | Pendiente de aprobación. |
 | Conexión con Swing y Flutter | Pendiente de implementación. |
 
@@ -1566,7 +1591,7 @@ Para un correo inexistente, una contraseña incorrecta o una cuenta inactiva se 
 
 > No se ha podido iniciar sesión. Revisa tus credenciales.
 
-Esta respuesta evita indicar mediante el mensaje si una cuenta existe. La recomendación se recoge en OWASP [17].
+Esta respuesta evita indicar mediante el mensaje si una cuenta existe. La recomendación se recoge en OWASP [28].
 
 **Contraseñas**
 
@@ -1574,7 +1599,7 @@ Las contraseñas no se almacenarán como texto legible ni mediante un SHA-256 si
 
 Para la implementación Java se propone PBKDF2-HMAC-SHA-256, con una sal aleatoria distinta por contraseña y un coste inicial de 600.000 iteraciones. Se medirá su tiempo de ejecución en el equipo de pruebas.
 
-La elección busca utilizar un mecanismo disponible en Java. OWASP recomienda preferentemente Argon2id y también documenta PBKDF2; no se presenta PBKDF2 como su primera opción general [18].
+La elección busca utilizar un mecanismo disponible en Java. OWASP recomienda preferentemente Argon2id y también documenta PBKDF2; no se presenta PBKDF2 como su primera opción general [5].
 
 El campo `clave_hash` guardará una representación que incluya:
 
@@ -1601,7 +1626,7 @@ Antes de una operación protegida se comprobará que la cuenta continúa activa 
 
 Se propone una espera temporal de 15 minutos después de cinco intentos fallidos consecutivos por cuenta.
 
-Son valores del proyecto pendientes de revisión, no cifras exigidas por OWASP. La fuente recomienda limitar los intentos y considerar los riesgos de bloqueo [17].
+Son valores del proyecto pendientes de revisión, no cifras exigidas por OWASP. La fuente recomienda limitar los intentos y considerar los riesgos de bloqueo [28].
 
 El esquema actual no incluye el estado necesario para mantener este control entre reinicios. Antes de implementarlo habrá que definir su almacenamiento.
 
@@ -1611,7 +1636,7 @@ Un contador solo en memoria no ofrecería esa garantía.
 
 Se utilizarán los roles `OPERARIO`, `SUPERVISOR` y `ADMIN`.
 
-La regla será denegar una operación cuando no exista un permiso explícito. Cada perfil recibirá únicamente los permisos necesarios para sus funciones, siguiendo el principio de mínimo privilegio [19].
+La regla será denegar una operación cuando no exista un permiso explícito. Cada perfil recibirá únicamente los permisos necesarios para sus funciones, siguiendo el principio de mínimo privilegio [1].
 
 Los controles se realizarán antes de ejecutar la operación de datos. Ocultar un botón ayuda a presentar la interfaz, pero no sustituye la comprobación del permiso.
 
@@ -1685,7 +1710,7 @@ No se utilizará el consentimiento como justificación automática para todos lo
 
 Antes del uso real se definirán los plazos y el procedimiento para atender solicitudes de acceso, rectificación o supresión, considerando las obligaciones aplicables.
 
-Estas decisiones se apoyan en los artículos 5, 6, 13, 25 y 32 del RGPD [20]. El documento no constituye una certificación de cumplimiento.
+Estas decisiones se apoyan en los artículos 5, 6, 13, 25 y 32 del RGPD [7]. El documento no constituye una certificación de cumplimiento.
 
 **Aplicación al proyecto**
 
@@ -1758,7 +1783,7 @@ Si se detecta que una credencial o secreto ha sido publicado accidentalmente:
 
 La revisión del repositorio y la custodia operativa de secretos serán responsabilidad de DevOps, coordinándose con el responsable de la parte backend cuando la incidencia afecte a credenciales de la aplicación.
 
-Añadir un archivo a `.gitignore` no elimina las versiones que ya se hayan subido. Si se publica un secreto, habrá que revocarlo o cambiarlo y revisar el historial [21].
+Añadir un archivo a `.gitignore` no elimina las versiones que ya se hayan subido. Si se publica un secreto, habrá que revocarlo o cambiarlo y revisar el historial [29].
 
 **Reglas añadidas a `.gitignore`**
 
@@ -1859,7 +1884,7 @@ La ejecución de estas medidas y su verificación quedan pendientes de implement
 
 SQLite seguirá comprobando las referencias, el saldo disponible, los límites y las demás restricciones del esquema.
 
-Las consultas utilizarán parámetros mediante `PreparedStatement`, sin concatenar los valores introducidos por el usuario dentro del SQL. OWASP recomienda este mecanismo para separar instrucciones y datos [22].
+Las consultas utilizarán parámetros mediante `PreparedStatement`, sin concatenar los valores introducidos por el usuario dentro del SQL. OWASP recomienda este mecanismo para separar instrucciones y datos [30].
 
 **Errores y registros**
 
@@ -1991,7 +2016,23 @@ Estas pruebas se ejecutarán cuando las medidas estén implementadas.
 
 La revisión del diseño se puede realizar antes, dejando constancia de las decisiones pendientes. La aprobación de DevOps y QA deberá registrar quién revisa, la fecha y las observaciones.
 
-> **Pendiente de incorporar:** el registro de la aprobación de DevOps y QA (quién revisa, fecha y observaciones). La issue #212 está cerrada, pero no se ha documentado el resultado de la revisión ni las decisiones pendientes que se acordaron.
+**Registro de la aprobación**
+
+| Dato | Valor |
+|---|---|
+| Revisión | Carmen Monge (DevOps & QA Engineer) |
+| Fechas | 19 de diciembre de 2026, primera revisión, y 21 de diciembre de 2026, revisión final |
+| Versión revisada | Rama **main**, commit 2f9cc90 |
+| Resultado | **Diseño aprobado con observaciones** |
+
+**Observaciones**
+
+1. Al fallar la generación de un informe, **AbridorInformeStock** y **VisorInformePanel** muestran al usuario el texto de la excepción. Se sustituirá por el mensaje del código ERROR_EXPORTACION al implementar el formato común de errores.
+2. En "Login.java", el campo de contraseña aparece relleno con el texto "jPasswordField1". Hay que dejarlo vacío.
+3. El algoritmo de contraseñas se decidirá al implementar el acceso: RNF-02 pide Argon2id y el diseño propone PBKDF2 (I-02).
+4. Falta definir dónde se guardan los intentos fallidos de acceso para mantener el bloqueo entre reinicios.
+
+No se han encontrado vulnerabilidades. La revisión de cada punto, del diseño y del código actual, se recoge en el apartado 6.5.
 
 ---
 
@@ -2005,31 +2046,31 @@ Este apartado cierra el sprint: comprueba que lo diseñado en los apartados 1 a 
 
 **Aportación: Ángel Luis Sánchez.** Issue [#213](https://github.com/stockscan-team/stockscan-sga/issues/213).
 
-Esta tarea es la primera de la issue 4.6 del Sprint 04 [23]. Su criterio de aceptación pide que la matriz de trazabilidad vincule los requisitos con las historias de usuario, las reglas de negocio, los componentes y las pruebas correspondientes. Además, la matriz es la base de las tareas que vienen después en la misma issue, como la revisión de la Definition of Done o la comprobación de que los documentos y diagramas son coherentes entre sí, así que he intentado que sirva también para eso.
+Esta tarea es la primera de la issue 4.6 del Sprint 04 [31]. Su criterio de aceptación pide que la matriz de trazabilidad vincule los requisitos con las historias de usuario, las reglas de negocio, los componentes y las pruebas correspondientes. Además, la matriz es la base de las tareas que vienen después en la misma issue, como la revisión de la Definition of Done o la comprobación de que los documentos y diagramas son coherentes entre sí, así que he intentado que sirva también para eso.
 
-Antes de montar la tabla he investigado qué es exactamente una matriz de trazabilidad, qué recomiendan las normas y guías de referencia y cómo se lleva en un proyecto ágil que trabaja con GitHub, como el nuestro. Después he cruzado lo que el equipo ha producido en las tareas 4.1 a 4.5 con el código, los scripts SQL y las pruebas que hay ahora mismo en la rama main del repositorio. Las referencias siguen el estilo IEEE, tomando como guía el manual de estilo oficial de IEEE para autores [24].
+Antes de montar la tabla he investigado qué es exactamente una matriz de trazabilidad, qué recomiendan las normas y guías de referencia y cómo se lleva en un proyecto ágil que trabaja con GitHub, como el nuestro. Después he cruzado lo que el equipo ha producido en las tareas 4.1 a 4.5 con el código, los scripts SQL y las pruebas que hay ahora mismo en la rama main del repositorio. Las referencias siguen el estilo IEEE, tomando como guía el manual de estilo oficial de IEEE para autores [32].
 
 #### 6.1.1. Investigación sobre la trazabilidad de requisitos
 
 **Qué es la trazabilidad de requisitos**
 
-La definición que más se repite en la bibliografía es la de Gotel y Finkelstein, que entienden la trazabilidad de requisitos como la capacidad de describir y seguir la vida de un requisito hacia delante y hacia atrás: desde su origen, pasando por su desarrollo y especificación, hasta su puesta en uso y todas las revisiones posteriores [25]. En el mismo trabajo distinguen entre la trazabilidad anterior a la especificación (de dónde sale un requisito y quién lo pidió) y la posterior (en qué se convierte después), y defienden que buena parte de los problemas vienen de descuidar la primera [25].
+La definición que más se repite en la bibliografía es la de Gotel y Finkelstein, que entienden la trazabilidad de requisitos como la capacidad de describir y seguir la vida de un requisito hacia delante y hacia atrás: desde su origen, pasando por su desarrollo y especificación, hasta su puesta en uso y todas las revisiones posteriores [33]. En el mismo trabajo distinguen entre la trazabilidad anterior a la especificación (de dónde sale un requisito y quién lo pidió) y la posterior (en qué se convierte después), y defienden que buena parte de los problemas vienen de descuidar la primera [33].
 
-La herramienta habitual para llevar esto a la práctica es la matriz de trazabilidad de requisitos (RTM, *Requirements Traceability Matrix*). Según la guía de Jama Software, la matriz relaciona cada requisito hacia atrás con la necesidad o la norma que lo originó, y hacia delante con los elementos de diseño, los casos de prueba y las actividades de verificación asociadas [26]. Atlassian la describe de forma parecida, como una manera organizada de relacionar los requisitos con el trabajo necesario para cumplirlos, desde la necesidad de negocio hasta el diseño, el desarrollo, las pruebas y el despliegue [27].
+La herramienta habitual para llevar esto a la práctica es la matriz de trazabilidad de requisitos (RTM, *Requirements Traceability Matrix*). Según la guía de Jama Software, la matriz relaciona cada requisito hacia atrás con la necesidad o la norma que lo originó, y hacia delante con los elementos de diseño, los casos de prueba y las actividades de verificación asociadas [34]. Atlassian la describe de forma parecida, como una manera organizada de relacionar los requisitos con el trabajo necesario para cumplirlos, desde la necesidad de negocio hasta el diseño, el desarrollo, las pruebas y el despliegue [35].
 
 **Sentidos de la trazabilidad**
 
 En casi todas las fuentes aparecen tres sentidos:
 
-- **Hacia delante (forward):** parte del requisito y comprueba que se ha implementado y verificado [28].
-- **Hacia atrás (backward):** parte de lo que se ha construido (código, tablas, pruebas) y comprueba que cada pieza responde a un requisito. Lo que no tiene requisito detrás se considera trabajo añadido sin justificar, lo que en inglés llaman *gold plating* [28].
-- **Bidireccional:** combina las dos. El manual de ingeniería de software de la NASA la define como una asociación entre dos o más entidades que se puede seguir en cualquiera de los dos sentidos, y le atribuye tres ventajas: detectar funcionalidad que falta, detectar funcionalidad que sobra y ver el impacto que tiene un cambio en un requisito [29].
+- **Hacia delante (forward):** parte del requisito y comprueba que se ha implementado y verificado [36].
+- **Hacia atrás (backward):** parte de lo que se ha construido (código, tablas, pruebas) y comprueba que cada pieza responde a un requisito. Lo que no tiene requisito detrás se considera trabajo añadido sin justificar, lo que en inglés llaman *gold plating* [36].
+- **Bidireccional:** combina las dos. El manual de ingeniería de software de la NASA la define como una asociación entre dos o más entidades que se puede seguir en cualquiera de los dos sentidos, y le atribuye tres ventajas: detectar funcionalidad que falta, detectar funcionalidad que sobra y ver el impacto que tiene un cambio en un requisito [37].
 
 Aplicado a StockScan, esto se traduce en dos preguntas que he usado para organizar el trabajo: ¿cada requisito funcional tiene su historia de usuario, su componente, su soporte en la base de datos y su prueba? Y, al revés, ¿cada pantalla, tabla o prueba del repositorio responde a algún requisito?
 
 **Buenas prácticas para la matriz**
 
-El manual de la NASA da una serie de recomendaciones bastante concretas [29]:
+El manual de la NASA da una serie de recomendaciones bastante concretas [37]:
 
 - Crear la matriz al principio del proyecto y mantenerla durante todo el ciclo de vida.
 - Dar a cada requisito un identificador único y registrar su origen.
@@ -2037,28 +2078,28 @@ El manual de la NASA da una serie de recomendaciones bastante concretas [29]:
 - Que haya una persona responsable de la matriz y que se revise en los hitos importantes.
 - En proyectos pequeños basta con una hoja de cálculo, pero como no se actualiza sola hay que ser disciplinado al mantenerla.
 
-Jama Software insiste en la misma idea de los identificadores únicos, apoyándose en la norma ISO/IEC/IEEE 29148:2018 de ingeniería de requisitos [30], y avisa de que renumerar requisitos entre versiones de un documento rompe la trazabilidad [26]. También recomienda fijar desde el principio qué relaciones debe tener cada tipo de elemento, apuntar el método de verificación en el momento de escribir el requisito y vigilar tres tipos de problema: requisitos sin verificar, elementos huérfanos y trabajo que se ha hecho fuera del flujo previsto [26]. Por último, advierte de que una matriz en una hoja de cálculo es una foto fija y se desactualiza con facilidad [26], algo que hay que tener en cuenta en un proyecto que cambia cada sprint como el nuestro.
+Jama Software insiste en la misma idea de los identificadores únicos, apoyándose en la norma ISO/IEC/IEEE 29148:2018 de ingeniería de requisitos [3], y avisa de que renumerar requisitos entre versiones de un documento rompe la trazabilidad [34]. También recomienda fijar desde el principio qué relaciones debe tener cada tipo de elemento, apuntar el método de verificación en el momento de escribir el requisito y vigilar tres tipos de problema: requisitos sin verificar, elementos huérfanos y trabajo que se ha hecho fuera del flujo previsto [34]. Por último, advierte de que una matriz en una hoja de cálculo es una foto fija y se desactualiza con facilidad [34], algo que hay que tener en cuenta en un proyecto que cambia cada sprint como el nuestro.
 
 **Trazabilidad en un proyecto ágil con GitHub**
 
-En Scrum, la Definition of Done es la descripción formal del estado en el que debe estar el incremento para cumplir las medidas de calidad del producto, y si un elemento del backlog no la cumple no se puede publicar ni presentar en la Sprint Review [31]. La matriz no sustituye a la DoD, pero da la evidencia para comprobarla: dice qué requisito tiene prueba y cuál no. Por eso tiene sentido que la tarea 4.6.1 vaya antes de la verificación de la DoD.
+En Scrum, la Definition of Done es la descripción formal del estado en el que debe estar el incremento para cumplir las medidas de calidad del producto, y si un elemento del backlog no la cumple no se puede publicar ni presentar en la Sprint Review [38]. La matriz no sustituye a la DoD, pero da la evidencia para comprobarla: dice qué requisito tiene prueba y cuál no. Por eso tiene sentido que la tarea 4.6.1 vaya antes de la verificación de la DoD.
 
-Para unir historias de usuario y pruebas he revisado la documentación de Gherkin. Cucumber explica que los escenarios escritos con Dado / Cuando / Entonces son especificaciones ejecutables, es decir, son a la vez documentación y prueba, y que se pueden agrupar con etiquetas que empiezan por @ [4]. En la tarea 4.2 ya hay al menos un escenario Gherkin por historia [32], así que en la matriz los he usado como el criterio de aceptación de cada requisito.
+Para unir historias de usuario y pruebas he revisado la documentación de Gherkin. Cucumber explica que los escenarios escritos con Dado / Cuando / Entonces son especificaciones ejecutables, es decir, son a la vez documentación y prueba, y que se pueden agrupar con etiquetas que empiezan por @ [4]. En la tarea 4.2 ya hay al menos un escenario Gherkin por historia [39], así que en la matriz los he usado como el criterio de aceptación de cada requisito.
 
-En el lado del código, la guía de JUnit 5 indica que las clases y los métodos de prueba se pueden etiquetar con la anotación `@Tag` y que esas etiquetas sirven luego para filtrar qué pruebas se ejecutan [33]. Es la versión que usa el proyecto (5.10.3, definida en el pom.xml), así que podríamos etiquetar cada prueba con el identificador del requisito que verifica.
+En el lado del código, la guía de JUnit 5 indica que las clases y los métodos de prueba se pueden etiquetar con la anotación `@Tag` y que esas etiquetas sirven luego para filtrar qué pruebas se ejecutan [40]. Es la versión que usa el proyecto (5.10.3, definida en el pom.xml), así que podríamos etiquetar cada prueba con el identificador del requisito que verifica.
 
-Por último, GitHub permite enlazar un Pull Request con una issue usando palabras clave como *closes*, *fixes* o *resolves* en la descripción, o a mano desde el apartado Development de la barra lateral. El enlace aparece en la issue y, al fusionar el PR, la issue se cierra sola [34]. Hay un detalle importante para nosotros: las palabras clave solo funcionan si el PR va contra la rama por defecto [34], y en la tarea 4.6 integramos en develop, de modo que en esos PR el enlace habrá que hacerlo a mano.
+Por último, GitHub permite enlazar un Pull Request con una issue usando palabras clave como *closes*, *fixes* o *resolves* en la descripción, o a mano desde el apartado Development de la barra lateral. El enlace aparece en la issue y, al fusionar el PR, la issue se cierra sola [41]. Hay un detalle importante para nosotros: las palabras clave solo funcionan si el PR va contra la rama por defecto [41], y en la tarea 4.6 integramos en develop, de modo que en esos PR el enlace habrá que hacerlo a mano.
 
 #### 6.1.2. Elaboración de la matriz
 
 He partido de los documentos del propio proyecto, que son la fuente de cada fila de la matriz:
 
-- Requisitos funcionales (RF-01 a RF-19), no funcionales (RNF-01 a RNF-10), reglas de negocio (RN-01 a RN-10), perfiles y prioridad MoSCoW, de la tarea 4.1 [5].
-- Historias de usuario HU-01 a HU-19 con sus escenarios Gherkin y su relación con los RF y las RN, de la tarea 4.2 [32].
-- Modelo de datos, script DDL, vistas, triggers y scripts de prueba SQL, de la tarea 4.3 [35].
-- Componentes MVC + DAO del escritorio, estructura de la app móvil y diagramas de secuencia, de la tarea 4.4 [36].
-- Matriz de permisos (RBAC) y plan de verificación de seguridad SEG-01 a SEG-12, de la tarea 4.5 [37].
-- El código real de la rama main a fecha de 13 de diciembre de 2026: clases Java en `StockScanE/src/main/java`, pruebas JUnit en `StockScanE/src/test/java`, pruebas Flutter en `StockScanM/test`, scripts de `database/tests` y el workflow de GitHub Actions [38].
+- Requisitos funcionales (RF-01 a RF-19), no funcionales (RNF-01 a RNF-10), reglas de negocio (RN-01 a RN-10), perfiles y prioridad MoSCoW, de la tarea 4.1 [16].
+- Historias de usuario HU-01 a HU-19 con sus escenarios Gherkin y su relación con los RF y las RN, de la tarea 4.2 [39].
+- Modelo de datos, script DDL, vistas, triggers y scripts de prueba SQL, de la tarea 4.3 [42].
+- Componentes MVC + DAO del escritorio, estructura de la app móvil y diagramas de secuencia, de la tarea 4.4 [43].
+- Matriz de permisos (RBAC) y plan de verificación de seguridad SEG-01 a SEG-12, de la tarea 4.5 [44].
+- El código real de la rama main a fecha de 13 de diciembre de 2026: clases Java en `StockScanE/src/main/java`, pruebas JUnit en `StockScanE/src/test/java`, pruebas Flutter en `StockScanM/test`, scripts de `database/tests` y el workflow de GitHub Actions [45].
 
 Siguiendo las recomendaciones del apartado 6.1.1, he puesto una fila por requisito funcional, sin repetir requisitos, y he mantenido los identificadores que ya usaba el equipo. Cada fila recoge la historia de usuario, la prioridad, las reglas de negocio, los componentes de escritorio y móvil, el soporte en la base de datos, el rol que puede usarlo según la matriz RBAC y las pruebas. En la última columna he clasificado la cobertura con tres niveles:
 
@@ -2094,7 +2135,7 @@ Matriz hacia delante: de cada requisito funcional a su historia, sus reglas, su 
 | RF-18 Chat interno | HU-18 | Could | – | Esc.: `ChatPanel`, `ChatController`, `MensajeChat`<br>Móvil: `chat.dart` | `mensaje` (sin destinatario) | Todos (chat general) | Gherkin HU-18 | Solo diseño (I-03) |
 | RF-19 Agenda de turnos y tareas | HU-19 | Could | – | Esc.: `AgendaPanel`<br>Móvil: `agenda.dart` | `turno`, `tarea` | Supervisor y Admin asignan; Operario ve las suyas | Gherkin HU-19<br>SEG-05 | Solo diseño |
 
-*Tabla 1. Matriz de trazabilidad de los requisitos funcionales de StockScan SGA. Elaboración propia a partir de [32], [5], [35], [36], [37], [38].*
+*Tabla 1. Matriz de trazabilidad de los requisitos funcionales de StockScan SGA. Elaboración propia a partir de [39], [16], [42], [43], [44], [45].*
 
 #### 6.1.4. Trazabilidad de los requisitos no funcionales
 
@@ -2174,11 +2215,11 @@ Al cruzar documentos han salido algunos problemas. Los dejo aquí con una propue
 
 #### 6.1.7. Mantenimiento de la matriz
 
-Lo que más se repite en las fuentes es que una matriz que no se actualiza deja de servir [26], [29]. Con lo que ya usamos en el proyecto se puede mantener sin mucho esfuerzo:
+Lo que más se repite en las fuentes es que una matriz que no se actualiza deja de servir [34], [37]. Con lo que ya usamos en el proyecto se puede mantener sin mucho esfuerzo:
 
-- Etiquetar cada prueba JUnit con el requisito que verifica, por ejemplo `@Tag("RF-08")`, y usar `@DisplayName` con el escenario Gherkin [33]. Así se puede ejecutar solo lo relacionado con un requisito y la columna de pruebas se rellena casi sola.
+- Etiquetar cada prueba JUnit con el requisito que verifica, por ejemplo `@Tag("RF-08")`, y usar `@DisplayName` con el escenario Gherkin [40]. Así se puede ejecutar solo lo relacionado con un requisito y la columna de pruebas se rellena casi sola.
 - Usar las mismas etiquetas (@RF-08, @HU-08) si en algún momento pasamos los escenarios Gherkin a Cucumber [4].
-- Escribir en cada PR la issue que resuelve y el RF afectado, y enlazarla desde Development cuando el PR vaya contra develop [34].
+- Escribir en cada PR la issue que resuelve y el RF afectado, y enlazarla desde Development cuando el PR vaya contra develop [41].
 - Añadir a la plantilla de PR una casilla del tipo "He actualizado la matriz de trazabilidad" e incluirla en la DoD.
 - Revisar la matriz al cerrar cada sprint, con un responsable fijo, como recomienda la NASA. Propongo encargarme yo, ya que he preparado esta primera versión.
 
@@ -2192,31 +2233,414 @@ También me ha servido para entender que la trazabilidad no es un documento que 
 
 **Responsable: Carmen Monge** · Issue [#214](https://github.com/stockscan-team/stockscan-sga/issues/214).
 
-> **Pendiente de incorporar:** la revisión de la Definition of Done sobre los entregables de las tareas 4.1 a 4.5. La tarea sigue abierta y todavía no tiene documentación. Como punto de partida, la matriz del apartado 6.1 indica qué requisitos tienen diseño trazado y cuáles tienen alguna prueba ejecutable.
+**Versión revisada:** rama **main**, commit [7ec13e5](https://github.com/stockscan-team/stockscan-sga/commit/7ec13e5dcb2178435e7f49be62269969352191de), 20 de diciembre de 2026
+
+#### 6.2.1. Resultado
+
+> **El Sprint 4 todavía no cumple la Definition of Done completa.** Se cumplen 3 de los 5 criterios del SOW. Ya se han corregido siete de los trece incumplimientos detectados en la revisión del 18 de diciembre. Quedan por resolver la imagen del diagrama E/R, la revisión en equipo y la integración en **develop**.
+
+| ID | Criterio de la DoD | Resultado | Motivo principal |
+|---|---|---|---|
+| DoD-1 | Trazabilidad completa | **Cumple** | Los 19 requisitos funcionales tienen historia de usuario y fila en la matriz. |
+| DoD-2 | Coherencia arquitectónica | **No cumple** | Una imagen del diagrama E/R está desactualizada y no coincide con el esquema. |
+| DoD-3 | Modelo físico ejecutable | **Cumple** | El script se ejecuta sin errores. El diccionario de datos completo se desarrollará más adelante. |
+| DoD-4 | Seguridad verificada por diseño | **Cumple** | Están definidos los cuatro elementos que se exigen. |
+| DoD-5 | Validación en equipo | **No cumple** | Hay contenido que se ha subido a **main** sin la revisión de otra persona. |
+
+#### 6.2.2. Alcance
+
+Se han revisado los entregables de las tareas 4.1 a 4.5 frente a los cinco criterios de la DoD definida en el SOW. El Sprint 4 es de análisis y diseño, y los requisitos imprescindibles se implementan a partir del Sprint 5. Por eso se comprueba que cada historia esté definida, tenga criterios de aceptación y esté trazada, no que esté programada.
+
+#### 6.2.3. Compilación y pruebas
+
+Se ha ejecutado **clean verify** en NetBeans sobre **stockscan-conjunto**. Este proceso compila los dos módulos desde cero y lanza todas las pruebas.
+
+| Comprobación | Resultado |
+|---|---|
+| Compilación | "BUILD SUCCESS" |
+| Pruebas unitarias | "Tests run: 157, Failures: 0, Errors: 0, Skipped: 1" |
+| Pruebas de integración | "Tests run: 5, Failures: 0, Errors: 0, Skipped: 0" |
+| GitHub Actions en **main** | Correcto: ejecución n.º 184, commit 7ec13e5 |
+
+La prueba omitida comprueba las mayúsculas y minúsculas de las rutas. Está desactivada en Windows y macOS, y se ejecuta en GitHub Actions, que utiliza Linux.
+
+**Evidencias:** Resultado en NetBeans.
+
+<div align="center">
+
+<img width="396" height="61" alt="resultado test 157 correctas" src="https://github.com/user-attachments/assets/f915a80d-b4a7-4d5e-a2e8-b643ec6b2fbf" /><br/>
+
+<img width="515" height="369" alt="resultado test y build success" src="https://github.com/user-attachments/assets/a57ddd7e-bd29-407e-8b8e-9b610e9506f3" />
+
+</div>
+
+**Evidencia:** Ejecución en GitHub Actions.
+
+<div align="center">
+
+<img width="1016" height="390" alt="marca verde actions main" src="https://github.com/user-attachments/assets/85667d46-099d-4eed-a3c0-d7b82cdc2fdf" />
+
+</div>
+
+**Límite de estas pruebas:** cubren sobre todo el componente visual y los informes, por lo que no demuestran que las historias de usuario estén implementadas. Las clases **ProductoDAO** y **DatabaseConnection** siguen pendientes de desarrollo. Las pruebas de la aplicación móvil no se han ejecutado en esta revisión.
+
+#### 6.2.4. Revisión de cada criterio
+
+##### DoD-1. Trazabilidad completa: cumple
+
+Cada requisito, de RF-01 a RF-19, tiene su historia de usuario (HU-01 a HU-19), dos escenarios Gherkin (caso correcto y caso de error) y una fila en la matriz de trazabilidad (#213).
+
+##### DoD-2. Coherencia arquitectónica: no cumple
+
+Los cinco tipos de diagrama que pide la DoD están en el repositorio: casos de uso, arquitectura, secuencia, E/R y modelo lógico. Los diagramas E/R en Mermaid ya coinciden con las 11 tablas de "schema.sql", y "ArquitecturaFrontend.md" ya utiliza las rutas de Maven.
+
+Queda una diferencia entre los diagramas (INC-10):
+
+- **Imagen del diagrama E/R.** Los archivos "er-bloque2-equipo-comunicacion.svg" y "er-bloque2-equipo-comunicacion.png" se exportaron antes de corregir el diagrama. No muestran el campo **descripcion** de **TAREA** y la relacionan con **PRODUCTO** en lugar de con **PRODUCTO_ALMACEN**.
+
+También se han detectado estas diferencias entre los requisitos y el diseño (INC-02). El equipo ha decidido mantener los documentos como están en este sprint, por lo que quedan registradas para revisarlas al implementar cada función:
+
+- **Regla de stock (I-01).** Con un stock igual al mínimo, RN-02 indica "Stock bajo", pero la vista **alertas_stock** no genera la alerta.
+- **Contraseñas (I-02).** RNF-02 pide Argon2id y el diseño de seguridad propone PBKDF2.
+- **Chat (I-03).** RF-18 y HU-18 describen mensajes que solo ven los participantes, pero el diseño de la base de datos y la matriz RBAC contemplan un chat general.
+- **Perfiles y roles (I-04).** Los casos de uso tienen seis perfiles y la base de datos, tres roles. La correspondencia no está documentada en los requisitos ni en el diseño.
+- **Fichajes (I-05).** El control de asistencia está fuera del alcance en MoSCoW, pero existen la tabla **fichaje** y sus permisos en la matriz RBAC.
+
+La asignación de turnos y tareas (RF-19) se ha aplazado por escrito en "PerfilesRequisitosMoSCoW.md", con su motivo. El diagrama de casos de uso se ampliará cuando se aborde ese requisito.
+
+##### DoD-3. Modelo físico ejecutable: cumple
+
+El script "schema.sql" se ha ejecutado sobre una base SQLite vacía sin errores. Crea 11 tablas, 3 vistas, 8 triggers y 16 índices, y la comprobación **PRAGMA integrity_check** devuelve "ok". El detalle y las capturas se recogen en #216.
+
+El diccionario de datos completo se desarrollará en un sprint posterior, junto con su comparación con "schema.sql" (ver "Tareas a futuro").
+
+##### DoD-4. Seguridad verificada por diseño: cumple
+
+| Elemento que exige la DoD | Estado |
+|---|---|
+| Matriz RBAC | **Cumple.** Definida para los tres roles. |
+| Reglas de validación | **Cumple.** Definidas en "DisenoSeguridad.md" y reforzadas con restricciones en SQLite. |
+| Gestión de secretos | **Cumple.** El procedimiento y las exclusiones de ".gitignore" están definidos, y ".env.example" contiene valores ficticios. |
+| Formato estándar de errores | **Cumple.** "DisenoSeguridad.md" define los campos **codigo**, **mensaje** y **fecha**, y ocho códigos de error. |
+
+Se comprueba el diseño, no su implementación. La revisión de seguridad de QA se documenta en #217.
+
+##### DoD-5. Validación en equipo: no cumple
+
+- **Pull Requests de los entregables.** Se han localizado ocho: #177 a #180, de base de datos; #181, de seguridad; y #238 a #240, con las últimas correcciones. El resto del contenido se subió directamente a **main**, incluidas las correcciones INC-04, INC-08, INC-09 e INC-13.
+- **Aprobaciones.** Ninguno de los ocho tiene revisión: en todos aparece "No reviews". El detalle se recoge en #218.
+- **Sprint Board.** Las tareas 4.1 a 4.4 (#169, #170, #171 y #173) están cerradas y en la columna "Done".
+
+##### Integración en develop: pendiente
+
+A la rama **develop** le faltan 448 commits de **main** y sigue en uno del 28 de septiembre. No tiene cambios propios, por lo que se puede actualizar sin conflictos. El detalle se documenta en #219.
+
+**Evidencias:** Comprobaciones en la terminal.
+
+<div align="center">
+
+<img width="558" height="353" alt="salida comandos terminal" src="https://github.com/user-attachments/assets/04ae1256-bd7a-4270-8efb-9f570dfe854c" />
+
+</div>
+
+#### 6.2.5. Incumplimientos
+
+Se mantiene la numeración de la revisión anterior.
+
+##### 6.2.5.1. Resueltos
+
+| ID | Corrección comprobada | Evidencia |
+|---|---|---|
+| INC-01 | El diagrama E/R coincide con el esquema y los dos archivos tienen la extensión ".md". | #239 |
+| INC-03 | "ArquitecturaFrontend.md" utiliza las rutas de Maven. | #238 |
+| INC-04 | Se ha creado ".env.example" con valores ficticios. | Commit 69b406e |
+| INC-05 | Se ha definido el formato estándar de errores. | #240 |
+| INC-08 | La tabla MoSCoW incluye el valor de negocio y el esfuerzo de 1 a 5 de cada grupo de prioridad. | "PerfilesRequisitosMoSCoW.md", commit 59e553c |
+| INC-09 | Las 19 historias tienen dos escenarios: el caso correcto y el de error. | "HistoriasCasosdeUso.md", commit 9b8459a |
+| INC-13 | Se han completado "pull_request_template.md" y el estado del sprint en "README.md". | Commits c1522e0 y 61c7f8a |
+
+##### 6.2.5.2. Pendientes antes de etiquetar la versión v0.4.0
+
+| ID | Qué falta | Solución | Responsable | Issue |
+|---|---|---|---|---|
+| INC-06 | Hay contenido sin la revisión de otra persona. | Revisarlo y aprobarlo en un Pull Request de **main** a **develop**. | Todo el equipo | Tareas 4.1 a 4.5 |
+| INC-07 | La rama **develop** no contiene los entregables. | Fusionar ese mismo Pull Request. | Carmen | Tareas 4.1 a 4.5 |
+| INC-10 | Los diagramas ya están en SVG y PNG, pero la imagen del bloque 2 del E/R está desactualizada. | Volver a exportar ese diagrama en los dos formatos. | Ángel | 4.3 (#173) |
+
+##### 6.2.5.3. Aplazado por decisión del equipo
+
+| ID | Qué queda registrado | Motivo | Cuándo se revisa |
+|---|---|---|---|
+| INC-02 | Las diferencias I-01 a I-05 entre los requisitos y el diseño, y la asignación de turnos y tareas en el diagrama (RF-19). | El Sprint 4 es de análisis y diseño, y la mayoría de esas funciones todavía no están implementadas. | Al implementar cada función, a partir del Sprint 5. |
+
+##### 6.2.5.4. Conviene resolverlo antes de la entrega
+
+No forma parte de los cinco criterios de la DoD, pero está anotado como pendiente en la memoria.
+
+| ID | Qué falta | Solución | Responsable |
+|---|---|---|---|
+| INC-11 | De los cuatro apartados pendientes en la memoria, ya están en el repositorio las fuentes y los archivos ".dot" de los casos de uso. Faltan la ejecución del DDL y la aprobación de seguridad. | Completar los dos apartados con los resultados de #216 y #217. | Carmen |
+
+##### 6.2.5.5. Puede esperar al Sprint 5
+
+| ID | Qué falta | Solución | Responsable |
+|---|---|---|---|
+| INC-12 | La matriz no recoge los cambios posteriores al 13 de diciembre. | Actualizar RF-16 e I-06, que ya está corregida. | Ángel |
+
+#### 6.2.6. Cierre de la verificación
+
+La revisión está hecha y los incumplimientos quedan registrados. La Definition of Done se confirmará cuando se completen estos puntos:
+
+- [ ] Imagen del diagrama E/R actualizada (#215).
+- [ ] Contenido revisado y aprobado mediante Pull Request (#218).
+- [ ] Entregables integrados en **develop** (#219).
+
+Esta lista se volverá a comprobar antes de crear la etiqueta v0.4.0 (#220).
+
+#### 6.2.7. Tareas a futuro
+
+No son incumplimientos de este sprint, sino trabajo previsto para sprints posteriores:
+
+- Unificar las diferencias I-01 a I-05 entre los requisitos y el diseño.
+- Desarrollar el diccionario de datos completo y comprobar que coincide con "schema.sql".
+- Implementar la comprobación de permisos en el servidor descrita en RF-02 y HU-02, cuando exista el servidor.
 
 ### 6.3. Revisión de diagramas y documentación
 
 **Responsables: Ángel Luis Sánchez y Carmen Monge** · Issue [#215](https://github.com/stockscan-team/stockscan-sga/issues/215).
 
-> **Pendiente de incorporar:** la revisión de la coherencia entre los diagramas de casos de uso, el modelo E/R, los diagramas de arquitectura y los documentos de seguridad. La tarea sigue abierta. Las incoherencias I-01 a I-06 y los huecos H-01 a H-05 del apartado 6.1.6 son la lista inicial que hay que revisar y cerrar aquí, indicando cuáles se corrigen y en qué documento.
+**Fecha de la revisión:** 20 de diciembre de 2026
+
+#### 6.3.1. Resultado
+
+> **Los diagramas coinciden con el modelo de datos y con la organización del proyecto.** Los errores encontrados en los diagramas y en los documentos técnicos se han corregido. Quedan registradas las diferencias aplazadas por el equipo (INC-02).
+
+#### 6.3.2. Diagramas revisados
+
+| Diagrama | Ubicación | Con qué se ha comparado | Resultado |
+|---|---|---|---|
+| Casos de uso, panel de gestión | "docs/diagrams" | Perfiles y requisitos de "PerfilesRequisitosMoSCoW.md" | Correcto. La asignación de turnos y tareas (RF-19) está aplazada. |
+| Casos de uso, aplicación móvil | "docs/diagrams" | Perfiles y requisitos de "PerfilesRequisitosMoSCoW.md" | Correcto |
+| Visión general de la arquitectura | "ArquitecturaFrontend.md" | Módulos y carpetas del repositorio | Correcto |
+| Secuencia general de una acción | "ArquitecturaFrontend.md" | Capas descritas en la arquitectura | Correcto |
+| Comunicación entre componentes | "ArquitecturaBackend.md" | Controladores y clases de acceso a datos | Correcto |
+| Secuencia de consulta del inventario | "ArquitecturaBackend.md" | Capas descritas en la arquitectura | Correcto |
+| Secuencia de registro de un movimiento | "ArquitecturaBackend.md" | Restricciones de "schema.sql" | Correcto |
+| E/R, bloque 1: inventario | "docs/database/diagramas" | "schema.sql" | Correcto |
+| E/R, bloque 2: equipo y comunicación | "docs/database/diagramas" | "schema.sql" | Corregido |
+
+Los diagramas de secuencia describen el comportamiento previsto. Las clases **ProductoDAO** y **DatabaseConnection** todavía no tienen desarrollada su lógica, por lo que esa parte se comprobará cuando se implemente.
+
+#### 6.3.3. Correspondencia entre el modelo de datos y el DDL
+
+Se han comparado los dos bloques del diagrama E/R con la estructura que crea "schema.sql":
+
+| Comprobación | Resultado |
+|---|---|
+| Tablas | Las 11 tablas aparecen en los diagramas con el mismo nombre. |
+| Atributos | Los campos de cada tabla coinciden. |
+| Relaciones | Las claves foráneas de las 11 tablas coinciden con las relaciones dibujadas. |
+
+#### 6.3.4. Errores corregidos
+
+| Error | Corrección |
+|---|---|
+| La imagen del bloque 2 del diagrama E/R era anterior a la última corrección. No mostraba el campo **descripcion** de **TAREA** ni su relación con **PRODUCTO_ALMACEN** (INC-10). | Se ha vuelto a exportar el diagrama en SVG y PNG (#241). |
+| "ArquitecturaFrontend.md" situaba **ComponenteStockScan**, **BasePanel** y los eventos dentro de StockScanE, y no mencionaba el paquete **service**. | Se ha añadido una aclaración con la ubicación actual de esas clases. |
+| "README.md" y "docs/README.md" enlazaban a "desarrollo_mvc.md", que está vacío. | Los enlaces llevan ahora a "ArquitecturaFrontend.md". |
+
+#### 6.3.5. Pendiente o aplazado
+
+| Punto | Situación |
+|---|---|
+| Diferencias I-01 a I-05 entre los requisitos y el diseño (INC-02) | Aplazadas por decisión del equipo. Se revisarán al implementar cada función. Están detalladas en #214. |
+| Memoria del Sprint 4 | Recoge la nueva tabla MoSCoW, los escenarios y el formato de errores (1.5, 2.2 y 5.6). Se ha corregido el diagrama del apartado 3.2, que relacionaba **TAREA** con **PRODUCTO**, y el apartado 2.5 ya enlaza los archivos ".dot". El apartado 1 tiene ya la lista de fuentes de Elena, con sus citas. |
+| Matriz de trazabilidad (INC-12) | Falta actualizar RF-16 e I-06. |
 
 ### 6.4. Verificación del script DDL
 
 **Responsable: Carmen Monge** · Issue [#216](https://github.com/stockscan-team/stockscan-sga/issues/216).
 
-> **Pendiente de incorporar:** la ejecución de `database/schema.sql` sobre una base vacía y los resultados de los scripts de `database/tests/` (entrada, traspasos, salida, actividad e integridad), con sus capturas. El plan de pruebas que hay que seguir está en el apartado 3.4. La tarea sigue abierta.
+#### 6.4.1. Resultado de la ejecución
+
+Se ha ejecutado "schema.sql" en DB Browser for SQLite sobre una base vacía y, a continuación, los datos de demostración y los scripts de prueba.
+
+| Script | Principal | Secundario | Resultado |
+|---|---|---|---|
+| "schema.sql" | - | - | 11 tablas, 3 vistas, 8 triggers y 16 índices, sin errores. |
+| "ejecución_inicial.sql" | 0 | 0 | Saldo inicial correcto. |
+| "Prueba1_entrada.sql" | 100 | 0 | Entrada de 100 unidades. |
+| "Prueba2_raspaso_entre_almacenes.sql" | 70 | 30 | Traspaso de 30 unidades. |
+| "Prueba3_Salida.sql" | 70 | 20 | Salida de 10 unidades. |
+| "Prueba4_traspaso_interno.sql" | 70 | 20 | El traspaso interno no cambia el total. |
+| "PruebasActividad.sql" | 70 | 20 | La ubicación inactiva se vacía y la entrada posterior se rechaza con "Ubicacion o almacen de destino inactivos". |
+| "Comprobación-de_integridad.sql" | 70 | 20 | **foreign_key_check** no devuelve filas e **integrity_check** devuelve "ok". |
+
+Los resultados coinciden con los previstos en el plan de pruebas para estas operaciones.
+
+Salida de schema: sin errores
+<div align="center">
+  <img width="274" height="75" alt="salida schema" src="https://github.com/user-attachments/assets/2ce828b3-dadf-4467-bac6-47268fdc0573" />
+</div>
+
+Salida de ejecución_inicial: saldo inicial correcto
+<div align="center">
+  <img width="342" height="266" alt="salida y tabla ejecución_inicial" src="https://github.com/user-attachments/assets/3492cf68-53b3-4c87-acdd-bed1c7ad1d55" />
+</div>
+
+Salida de Prueba1_entrada: entrada de 100 unidades
+<div align="center">
+  <img width="501" height="118" alt="salida Prueba1" src="https://github.com/user-attachments/assets/01c01447-6fb3-4cfd-9fd1-89bb83a4c79d" /><br/>
+  <img width="348" height="265" alt="tabla Prueba1" src="https://github.com/user-attachments/assets/275e3f08-5a58-403a-bffb-c33a83c8d445" />
+</div>
+
+Salida de Prueba2_raspaso_entre_almacenes: traspaso de 30 unidades
+<div align="center">
+  <img width="503" height="119" alt="salida Prueba2" src="https://github.com/user-attachments/assets/051671fa-d494-47c1-ae4d-5ef2edb73c89" /><br/>
+  <img width="369" height="275" alt="tabla Prueba2" src="https://github.com/user-attachments/assets/ffc46bbf-733e-4ba7-b298-d882499f9aaa" />
+</div>
+
+Salida de Prueba3_Salida: salida de 10 unidades
+<div align="center">
+  <img width="498" height="125" alt="salida Prueba3" src="https://github.com/user-attachments/assets/8ddfe60d-738a-4141-907a-dea95ba3006d" /><br/>
+  <img width="351" height="266" alt="tabla Prueba3" src="https://github.com/user-attachments/assets/d277cc9e-5eb9-46fe-b231-9449afe75964" />
+</div>
+
+Salida de Prueba4_traspaso_interno: traspaso interno no cambia el total
+<div align="center">
+  <img width="364" height="272" alt="salida Prueba4" src="https://github.com/user-attachments/assets/f02fac97-1ae1-4436-9638-9a9772493e7b" /><br/>
+  <img width="352" height="277" alt="tabla Prueba4" src="https://github.com/user-attachments/assets/937493cb-b504-4f85-b258-39de9304ac97" />
+</div>
+
+Salida de PruebasActividad: ubicación inactiva se vacía y la entrada posterior se rechaza con "Ubicacion o almacen de destino inactivos"
+<div align="center">
+  <img width="406" height="141" alt="salida PruebasActividad" src="https://github.com/user-attachments/assets/a01b67e9-f1a8-4649-8430-856f2125f8c0" />
+</div>
+
+Salida Comprobación-de_integridad: **foreign_key_check** no devuelve filas e **integrity_check** devuelve "ok"
+<div align="center">
+  <img width="296" height="281" alt="salida ComprobaciónIntegridad" src="https://github.com/user-attachments/assets/be239269-521a-4580-9ceb-8d6ee871fba6" />
+</div>
+
+#### 6.4.2. Comprobación de la estructura
+
+Se ha comprobado que la estructura que crea "schema.sql" coincide con el modelo de datos documentado (diagramas E/R de "docs/database/diagramas").
+
+| Comprobación | Resultado |
+|---|---|
+| Tablas | Se crean las 11 tablas del modelo, todas de tipo STRICT, que obliga a respetar el tipo de cada columna. |
+| Claves primarias | Cada tabla tiene su clave primaria. **producto_almacen** usa una clave compuesta por **id_producto** e **id_almacen**. |
+| Claves foráneas | Hay 17 claves foráneas, todas con **ON DELETE RESTRICT**. Coinciden con las relaciones de los diagramas. **tarea** se relaciona con **producto_almacen** para que el producto esté configurado en el almacén de la tarea. |
+| Restricciones | Cada tabla tiene restricciones CHECK sobre cantidades, estados, fechas y textos. Los códigos de almacén, categoría, producto y correo son únicos, y el código de ubicación es único dentro de cada almacén. |
+| Reglas automáticas | 8 triggers protegen el historial de movimientos, las existencias y los límites de stock. Un índice único impide dos fichajes abiertos del mismo usuario. |
+| Claves foráneas activas | **PRAGMA foreign_keys** devuelve 1. |
+
+#### 6.4.3. Errores encontrados
+
+No se han encontrado errores en el script. En las versiones anteriores el diagrama E/R no coincidía con el esquema en la tabla **tarea**; se corrigió en #239 y la imagen se volvió a exportar en #241.
+
+Queda pendiente para un sprint posterior el diccionario de datos completo, con el que se comparará el script campo a campo.
+
+**Evidencia.** Recuento de objetos creados.
+
+<div align="center">
+<img width="147" height="133" alt="image" src="https://github.com/user-attachments/assets/c3d8ebad-de5f-42b8-a064-57cefe5fc5fc" />
+</div>
 
 ### 6.5. Revisión de requisitos de seguridad
 
 **Responsable: Carmen Monge** · Issue [#217](https://github.com/stockscan-team/stockscan-sga/issues/217).
 
-> **Pendiente de incorporar:** la revisión del diseño de seguridad frente a los requisitos RNF-02, RNF-03, RNF-04 y RNF-10, incluida la decisión sobre el algoritmo de contraseñas (incoherencia I-02: Argon2id en el requisito y PBKDF2 en el diseño). La tarea sigue abierta.
+La primera revisión, del 19 de diciembre, dejaba pendiente el formato estándar de errores. Esta es la revisión final, hecha después de las correcciones del equipo.
+
+#### 6.5.1. Registro de la revisión
+
+| Dato | Valor |
+|---|---|
+| Revisión | Carmen Monge (DevOps & QA Engineer) |
+| Fecha | 21 de diciembre de 2026 |
+| Versión revisada | Rama **main**, commit 2f9cc90 |
+| Documentos | "DisenoSeguridad.md", ".env.example", ".gitignore" y código de StockScanE y StockScanM |
+| Resultado | **Diseño aprobado con observaciones** |
+
+#### 6.5.2. Alcance
+
+El Sprint 4 es de análisis y diseño. Se ha comprobado que cada medida de seguridad está definida y que el código actual no introduce riesgos. La implementación del acceso, los permisos y las consultas empieza en el Sprint 5, y las pruebas SEG-01 a SEG-12 se ejecutarán entonces.
+
+#### 6.5.3. Revisión de cada punto
+
+| Punto | Diseño | Código actual |
+|---|---|---|
+| Requisitos de seguridad | Revisados RNF-02, RNF-03, RNF-04 y RNF-10, y la matriz RBAC. | - |
+| Autenticación | Definida: correo y contraseña, mensaje genérico ante cualquier fallo, sesión con cierre por inactividad y límite de intentos. | Sin implementar. Las pantallas de acceso de escritorio y móvil todavía no comprueban credenciales. |
+| Permisos | Definidos en la matriz RBAC para los tres roles, con denegación por defecto. | Sin implementar. |
+| Contraseñas | Definido el almacenamiento con hash y sal. Algoritmo pendiente: RNF-02 pide Argon2id y el diseño propone PBKDF2 (I-02, aplazada). | No hay contraseñas escritas en el código. |
+| Validación de datos | Definida en el diseño y reforzada con las restricciones CHECK de SQLite (#216). | - |
+| Inyección SQL | El diseño exige consultas parametrizadas con **PreparedStatement**. | Correcto. No hay ninguna consulta SQL en el código: **ProductoDAO** y **DatabaseConnection** están vacías. |
+| Información sensible | ".gitignore" excluye bases de datos, copias, configuración local y registros. ".env.example" solo tiene valores ficticios. | Correcto. No hay bases de datos, contraseñas ni claves en el repositorio. |
+| Gestión de errores | Definido el formato común con **codigo**, **mensaje** y **fecha**, y ocho códigos de error (INC-05). | Ver observación 1. |
+
+#### 6.5.4. Observaciones
+
+1. **Mensajes técnicos.** Al fallar la generación de un informe, **AbridorInformeStock** y **VisorInformePanel** muestran al usuario el texto de la excepción. Debe sustituirse por el mensaje del código ERROR_EXPORTACION al implementar el formato común de errores.
+2. **Campo de contraseña.** En "Login.java", el campo de contraseña aparece relleno con el texto de NetBeans "jPasswordField1". Hay que dejarlo vacío.
+3. **Algoritmo de contraseñas.** Se decidirá al implementar el acceso (I-02).
+4. **Intentos fallidos.** Falta definir dónde se guardan para mantener el bloqueo entre reinicios.
+
+#### 6.5.5. Vulnerabilidades
+
+No se han encontrado vulnerabilidades en el código revisado. Las observaciones 1 y 2 se corregirán en el Sprint 5, junto con la implementación de las medidas.
 
 ### 6.6. Comprobación de Pull Requests
 
 **Responsable: Carmen Monge** · Issue [#218](https://github.com/stockscan-team/stockscan-sga/issues/218).
 
-> **Pendiente de incorporar:** la relación de *Pull Requests* del sprint, su revisión y su aprobación. La tarea sigue abierta.
+**Fecha de la comprobación:** 20 de diciembre de 2026
+
+#### 6.6.1. Resultado
+
+> **Los Pull Requests del sprint están fusionados en main, pero ninguno tiene la aprobación de otra persona.** La revisión del equipo se hará en el Pull Request final de **main** a **develop** (#219).
+
+#### 6.6.2. Pull Requests de los entregables
+
+| Pull Request | Autor | Tarea | Contenido | Fusionado en **main** | Revisión |
+|---|---|---|---|---|---|
+| #177 | Álvaro | 4.3 (#173) | "schema.sql" | 7 de diciembre | "No reviews" |
+| #178 | Álvaro | 4.3 (#173) | "datos_prueba.sql" | 7 de diciembre | "No reviews" |
+| #179 | Álvaro | 4.3 (#173) | "comprobacion_inicial.sql" | 7 de diciembre | "No reviews" |
+| #180 | Álvaro | 4.3 (#173) | "diseno_base_datos.md" | 7 de diciembre | "No reviews" |
+| #181 | Álvaro | 4.5 (#174) | "DisenoSeguridad.md" | 8 de diciembre | "No reviews" |
+| #238 | Ángel | 4.4 (#171) | "ArquitecturaFrontend.md" y diagramas exportados | 20 de diciembre | "No reviews" |
+| #239 | Álvaro | 4.3 (#173) | Diagramas E/R en Mermaid | 20 de diciembre | "No reviews" |
+| #240 | Álvaro | 4.5 (#174) | Formato común de errores en "DisenoSeguridad.md" | 20 de diciembre | "No reviews" |
+| #241 | Ángel | 4.3 (#173) | Imagen del diagrama E/R y apartados 1.5, 2.2 y 5.6 de la memoria | 20 de diciembre | "No reviews" |
+
+#### 6.6.3. Comprobación de los cambios
+
+- **Base de datos (#177 a #179).** Los tres scripts se ejecutan sin errores sobre una base vacía.
+- **Diagrama E/R (#239).** Coincide con las 11 tablas de "schema.sql".
+- **Arquitectura (#238).** Las rutas ya son las de Maven. La imagen del bloque 2 del diagrama E/R se exportó antes de la corrección del #239 y se ha vuelto a exportar en el #241 (INC-10).
+- **Seguridad (#181 y #240).** El documento define la matriz RBAC, las validaciones y el formato común de errores.
+- **Comprobaciones automáticas.** En los nueve aparece "2 checks passed".
+- **Relación con las tareas.** La columna "Tarea" de la tabla anterior indica la issue a la que corresponde cada uno.
+- **Conflictos.** No queda ninguno pendiente, porque los nueve ya están fusionados.
+
+#### 6.6.4. Contenido subido directamente a main
+
+Estos entregables no pasaron por un Pull Request:
+
+- **Requisitos, historias de usuario y casos de uso:** carpetas "docs/incidencias" y "docs/diagrams".
+- **Primera versión de los documentos de arquitectura:** "ArquitecturaFrontend.md" y "ArquitecturaBackend.md".
+- **Parte de la documentación de seguridad:** cambios posteriores en "DisenoSeguridad.md" y el archivo ".env.example".
+- **Memoria del Sprint 4 y matriz de trazabilidad:** carpeta "docs/sprints/sprint-04/pi".
+
+#### 6.6.5. Incumplimiento y solución
+
+La DoD exige que todo el contenido se revise mediante un Pull Request aprobado. Este punto está registrado como INC-06 en #214.
+
+Para resolverlo, se abrirá un Pull Request de **main** a **develop** con todos los entregables del sprint. Cada integrante revisará los documentos que no ha elaborado y dejará su aprobación antes de la fusión.
+
+A partir de ahora, cada Pull Request tendrá la aprobación de otra persona antes de fusionarse.
 
 ### 6.7. Verificación de la integración en develop
 
@@ -2248,81 +2672,95 @@ También me ha servido para entender que la trazabilidad no es un documento que 
 
 Referencias en formato IEEE, numeradas por orden de aparición en la memoria.
 
-[1] M. Cohn, *User Stories Applied: For Agile Software Development*. Boston, MA, EE. UU.: Addison-Wesley, 2004.
+[1] OWASP, «Authorization Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 
-[2] B. Wake, «INVEST in Good Stories, and SMART Tasks», *XP123*, 2003. Disponible en: https://xp123.com/invest-in-good-stories-and-smart-tasks/
+[2] Oracle, «Warehouse Management: Receiving, Putaway, Replenishment, Picking and Shipping», *JD Edwards EnterpriseOne Documentation*. Disponible en: https://docs.oracle.com/cd/B28730_01/jded/acrobat/e1-80ewm0502.pdf
 
-[3] Equipo StockScan, «Estudio de viabilidad técnica de StockScan SGA», memoria del proyecto, 2026.
+[3] *Systems and Software Engineering — Life Cycle Processes — Requirements Engineering*, ISO/IEC/IEEE 29148:2018, ISO, Ginebra, Suiza, nov. 2018. Disponible en: https://www.iso.org/standard/72089.html
 
 [4] Cucumber, «Gherkin Reference», *Cucumber Documentation*. Disponible en: https://cucumber.io/docs/gherkin/reference/
 
-[5] Equipo StockScan, «4.1 Perfiles, requisitos (RF/RNF), reglas de negocio y priorización MoSCoW», issue #169, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/169
+[5] OWASP, «Password Storage Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 
-[6] Object Management Group, «Unified Modeling Language (UML), versión 2.5.1», OMG, 2017. Disponible en: https://www.omg.org/spec/UML/2.5.1
+[6] OWASP, «Transport Layer Security Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
 
-[7] Graphviz, «Graphviz Documentation». Disponible en: https://graphviz.org/documentation/
+[7] Parlamento Europeo y Consejo de la Unión Europea, «Reglamento (UE) 2016/679 relativo a la protección de las personas físicas en lo que respecta al tratamiento de datos personales (RGPD)», *DOUE* L 119, 4 may. 2016. Disponible en: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679
 
-[8] Microsoft, «Description of the database normalization basics», *Microsoft Learn*. Disponible en: https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description
+[8] Comité Europeo de Protección de Datos, «Data protection basics», *EDPB*. Disponible en: https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en
 
-[9] SQLite, «STRICT Tables». Disponible en: https://www.sqlite.org/stricttables.html
+[9] W3C, «Web Content Accessibility Guidelines (WCAG) 2.2», *W3C Recommendation*. Disponible en: https://www.w3.org/TR/WCAG22/
 
-[10] SQLite, «Appropriate Uses For SQLite». Disponible en: https://www.sqlite.org/whentouse.html
+[10] Microsoft, «Accessibility Insights for Windows», *Accessibility Insights*. Disponible en: https://accessibilityinsights.io/docs/windows/overview/
 
-[11] SQLite, «Date And Time Functions». Disponible en: https://www.sqlite.org/lang_datefunc.html
+[11] SQLite, «Atomic Commit In SQLite». Disponible en: https://www.sqlite.org/atomiccommit.html
 
-[12] SQLite, «CREATE TABLE». Disponible en: https://www.sqlite.org/lang_createtable.html
+[12] Atlassian, «Prioritization frameworks: How to choose the right one», *Atlassian Agile Coach*. Disponible en: https://www.atlassian.com/agile/product-management/prioritization-framework
 
-[13] SQLite, «SQLite Foreign Key Support». Disponible en: https://www.sqlite.org/foreignkeys.html
+[13] M. Cohn, *User Stories Applied: For Agile Software Development*. Boston, MA, EE. UU.: Addison-Wesley, 2004.
 
-[14] SQLite, «CREATE TRIGGER». Disponible en: https://www.sqlite.org/lang_createtrigger.html
+[14] B. Wake, «INVEST in Good Stories, and SMART Tasks», *XP123*, 2003. Disponible en: https://xp123.com/invest-in-good-stories-and-smart-tasks/
 
-[15] DB Browser for SQLite, sitio oficial. Disponible en: https://sqlitebrowser.org/
+[15] Equipo StockScan, «Estudio de viabilidad técnica de StockScan SGA», memoria del proyecto, 2026.
 
-[16] SQLite, «PRAGMA Statements». Disponible en: https://www.sqlite.org/pragma.html
+[16] Equipo StockScan, «4.1 Perfiles, requisitos (RF/RNF), reglas de negocio y priorización MoSCoW», issue #169, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/169
 
-[17] OWASP, «Authentication Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+[17] Object Management Group, «Unified Modeling Language (UML), versión 2.5.1», OMG, 2017. Disponible en: https://www.omg.org/spec/UML/2.5.1
 
-[18] OWASP, «Password Storage Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+[18] Graphviz, «Graphviz Documentation». Disponible en: https://graphviz.org/documentation/
 
-[19] OWASP, «Authorization Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+[19] Microsoft, «Description of the database normalization basics», *Microsoft Learn*. Disponible en: https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description
 
-[20] Parlamento Europeo y Consejo de la Unión Europea, «Reglamento (UE) 2016/679 relativo a la protección de las personas físicas en lo que respecta al tratamiento de datos personales (RGPD)», *DOUE* L 119, 4 may. 2016. Disponible en: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679
+[20] SQLite, «STRICT Tables». Disponible en: https://www.sqlite.org/stricttables.html
 
-[21] OWASP, «Secrets Management Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+[21] SQLite, «Appropriate Uses For SQLite». Disponible en: https://www.sqlite.org/whentouse.html
 
-[22] OWASP, «SQL Injection Prevention Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+[22] SQLite, «Date And Time Functions». Disponible en: https://www.sqlite.org/lang_datefunc.html
 
-[23] Equipo StockScan, «4.6 Matriz de trazabilidad, revisión de calidad (DoD) y cierre del SOW», issue #172, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/172
+[23] SQLite, «CREATE TABLE». Disponible en: https://www.sqlite.org/lang_createtable.html
 
-[24] IEEE, *IEEE Reference Style Guide for Authors*, V 3.28.2025. Disponible en: https://docs.google.com/document/d/e/2PACX-1vSBoV_hTIURPZKtQkxI6bAONJtjyDLxQIUvCHi-XPzD8NKLcxRfZrpvQLFrjWZ3M6FFR_Obau3R-t63/pub
+[24] SQLite, «SQLite Foreign Key Support». Disponible en: https://www.sqlite.org/foreignkeys.html
 
-[25] O. C. Z. Gotel y A. C. W. Finkelstein, «An analysis of the requirements traceability problem», en *Proc. 1st Int. Conf. Requirements Engineering (ICRE)*, Colorado Springs, CO, EE. UU., 1994, pp. 94–101, doi: 10.1109/ICRE.1994.292398.
+[25] SQLite, «CREATE TRIGGER». Disponible en: https://www.sqlite.org/lang_createtrigger.html
 
-[26] Jama Software, «What is traceability? A guide for regulated product teams», *Requirements Management Guide*. Disponible en: https://www.jamasoftware.com/requirements-management-guide/requirements-traceability/
+[26] DB Browser for SQLite, sitio oficial. Disponible en: https://sqlitebrowser.org/
 
-[27] Atlassian, «Requirements traceability matrix template», *Jira Templates*. Disponible en: https://www.atlassian.com/software/jira/templates/requirements-traceability-matrix
+[27] SQLite, «PRAGMA Statements». Disponible en: https://www.sqlite.org/pragma.html
 
-[28] Jama Software, «Bidirectional traceability: What it is and how to implement it», *Requirements Management Guide*. Disponible en: https://www.jamasoftware.com/requirements-management-guide/requirements-traceability/bidirectional-traceability/
+[28] OWASP, «Authentication Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 
-[29] NASA, «SWE-052 - Bidirectional traceability between higher level requirements and software requirements», *NASA Software Engineering Handbook (SWEHB), NPR 7150.2B*. Disponible en: https://swehb.nasa.gov/display/SWEHBVB/SWE-052+-+Bidirectional+Traceability+Between+Higher+Level+Requirements+and+Software+Requirements
+[29] OWASP, «Secrets Management Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
-[30] *Systems and Software Engineering — Life Cycle Processes — Requirements Engineering*, ISO/IEC/IEEE 29148:2018, ISO, Ginebra, Suiza, nov. 2018. Disponible en: https://www.iso.org/standard/72089.html
+[30] OWASP, «SQL Injection Prevention Cheat Sheet», *OWASP Cheat Sheet Series*. Disponible en: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
 
-[31] K. Schwaber y J. Sutherland, «The 2020 Scrum Guide», *Scrum Guides*, nov. 2020. Disponible en: https://www.scrumguides.org/scrum-guide.html
+[31] Equipo StockScan, «4.6 Matriz de trazabilidad, revisión de calidad (DoD) y cierre del SOW», issue #172, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/172
 
-[32] Equipo StockScan, «4.2 Historias de usuario / casos de uso y diagrama UML», issue #170, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/170
+[32] IEEE, *IEEE Reference Style Guide for Authors*, V 3.28.2025. Disponible en: https://docs.google.com/document/d/e/2PACX-1vSBoV_hTIURPZKtQkxI6bAONJtjyDLxQIUvCHi-XPzD8NKLcxRfZrpvQLFrjWZ3M6FFR_Obau3R-t63/pub
 
-[33] S. Bechtold *et al.*, *JUnit 5 User Guide*, versión 5.10.3. Disponible en: https://docs.junit.org/5.10.3/user-guide/
+[33] O. C. Z. Gotel y A. C. W. Finkelstein, «An analysis of the requirements traceability problem», en *Proc. 1st Int. Conf. Requirements Engineering (ICRE)*, Colorado Springs, CO, EE. UU., 1994, pp. 94–101, doi: 10.1109/ICRE.1994.292398.
 
-[34] GitHub, «Linking a pull request to an issue», *GitHub Docs*. Disponible en: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
+[34] Jama Software, «What is traceability? A guide for regulated product teams», *Requirements Management Guide*. Disponible en: https://www.jamasoftware.com/requirements-management-guide/requirements-traceability/
 
-[35] Equipo StockScan, «4.3 Diseño de base de datos (E/R, lógico, físico DDL y diccionario)», issue #173, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/173
+[35] Atlassian, «Requirements traceability matrix template», *Jira Templates*. Disponible en: https://www.atlassian.com/software/jira/templates/requirements-traceability-matrix
 
-[36] Equipo StockScan, «4.4 Visión general, arquitectura software y comunicación entre componentes», issue #171, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/171
+[36] Jama Software, «Bidirectional traceability: What it is and how to implement it», *Requirements Management Guide*. Disponible en: https://www.jamasoftware.com/requirements-management-guide/requirements-traceability/bidirectional-traceability/
 
-[37] Equipo StockScan, «4.5 Diseño de seguridad (RBAC, RGPD, validaciones) e integraciones/APIs», issue #174, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/174
+[37] NASA, «SWE-052 - Bidirectional traceability between higher level requirements and software requirements», *NASA Software Engineering Handbook (SWEHB), NPR 7150.2B*. Disponible en: https://swehb.nasa.gov/display/SWEHBVB/SWE-052+-+Bidirectional+Traceability+Between+Higher+Level+Requirements+and+Software+Requirements
 
-[38] Equipo StockScan, *stockscan-sga*, repositorio de GitHub, rama main, commit 1308012, 13 dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga
+[38] K. Schwaber y J. Sutherland, «The 2020 Scrum Guide», *Scrum Guides*, nov. 2020. Disponible en: https://www.scrumguides.org/scrum-guide.html
+
+[39] Equipo StockScan, «4.2 Historias de usuario / casos de uso y diagrama UML», issue #170, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/170
+
+[40] S. Bechtold *et al.*, *JUnit 5 User Guide*, versión 5.10.3. Disponible en: https://docs.junit.org/5.10.3/user-guide/
+
+[41] GitHub, «Linking a pull request to an issue», *GitHub Docs*. Disponible en: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
+
+[42] Equipo StockScan, «4.3 Diseño de base de datos (E/R, lógico, físico DDL y diccionario)», issue #173, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/173
+
+[43] Equipo StockScan, «4.4 Visión general, arquitectura software y comunicación entre componentes», issue #171, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/171
+
+[44] Equipo StockScan, «4.5 Diseño de seguridad (RBAC, RGPD, validaciones) e integraciones/APIs», issue #174, *stockscan-team/stockscan-sga*, GitHub, dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga/issues/174
+
+[45] Equipo StockScan, *stockscan-sga*, repositorio de GitHub, rama main, commit 1308012, 13 dic. 2026. Disponible en: https://github.com/stockscan-team/stockscan-sga
 
 **Documentación del proyecto**
 
