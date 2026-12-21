@@ -78,8 +78,9 @@ Elena Sáez · Ángel Luis Sánchez
     - [6.2.3. Compilación y pruebas](#623-compilación-y-pruebas)
     - [6.2.4. Revisión de cada criterio](#624-revisión-de-cada-criterio)
     - [6.2.5. Incumplimientos](#625-incumplimientos)
-    - [6.2.6. Cierre de la verificación](#626-cierre-de-la-verificación)
-    - [6.2.7. Tareas a futuro](#627-tareas-a-futuro)
+    - [6.2.6. Resultado final](#626-resultado-final)
+    - [6.2.7. Cierre de la verificación](#627-cierre-de-la-verificación)
+    - [6.2.8. Tareas a futuro](#628-tareas-a-futuro)
   - [6.3. Revisión de diagramas y documentación](#63-revisión-de-diagramas-y-documentación)
     - [6.3.1. Resultado](#631-resultado)
     - [6.3.2. Diagramas revisados](#632-diagramas-revisados)
@@ -103,7 +104,16 @@ Elena Sáez · Ángel Luis Sánchez
     - [6.6.4. Contenido subido directamente a main](#664-contenido-subido-directamente-a-main)
     - [6.6.5. Incumplimiento y solución](#665-incumplimiento-y-solución)
   - [6.7. Verificación de la integración en develop](#67-verificación-de-la-integración-en-develop)
+    - [6.7.1. Registro](#671-registro)
+    - [6.7.2. Situación antes de integrar](#672-situación-antes-de-integrar)
+    - [6.7.3. Comprobaciones](#673-comprobaciones)
+    - [6.7.4. Incidencias](#674-incidencias)
   - [6.8. Etiquetado de la versión v0.4.0](#68-etiquetado-de-la-versión-v040)
+    - [6.8.1. Registro](#681-registro)
+    - [6.8.2. Comprobaciones antes de etiquetar](#682-comprobaciones-antes-de-etiquetar)
+    - [6.8.3. Creación y publicación](#683-creación-y-publicación)
+    - [6.8.4. Memoria](#684-memoria)
+    - [6.8.5. Contenido de la versión](#685-contenido-de-la-versión)
   - [6.9. Revisión y finalización del SOW](#69-revisión-y-finalización-del-sow)
   - [6.10. Entrega en Classroom](#610-entrega-en-classroom)
 - [7. Referencias](#7-referencias)
@@ -2387,17 +2397,29 @@ No forma parte de los cinco criterios de la DoD, pero está anotado como pendien
 |---|---|---|---|
 | INC-12 | La matriz no recoge los cambios posteriores al 13 de diciembre. | Actualizar RF-16 e I-06, que ya está corregida. | Ángel |
 
-#### 6.2.6. Cierre de la verificación
+##### 6.2.5.6. Seguimiento de los incumplimientos
+
+| ID | Solución aplicada | Evidencia |
+|---|---|---|
+| INC-06 | Contenido revisado por el equipo y aprobado en GitHub por Ángel. | #242 |
+| INC-07 | Entregables integrados en **develop**. | #242 |
+| INC-10 | Imagen del diagrama E/R exportada de nuevo. | #241 |
+
+#### 6.2.6. Resultado final
+
+Se han resuelto los incumplimientos que impedían cumplir la DoD. **El Sprint 4 cumple los cinco criterios de la Definition of Done** y la versión queda preparada para crear la etiqueta v0.4.0 (#220). La unificación de las diferencias de INC-02 y el diccionario de datos completo quedan previstos para sprints posteriores.
+
+#### 6.2.7. Cierre de la verificación
 
 La revisión está hecha y los incumplimientos quedan registrados. La Definition of Done se confirmará cuando se completen estos puntos:
 
-- [ ] Imagen del diagrama E/R actualizada (#215).
-- [ ] Contenido revisado y aprobado mediante Pull Request (#218).
-- [ ] Entregables integrados en **develop** (#219).
+- [x] Imagen del diagrama E/R actualizada (#215).
+- [x] Contenido revisado y aprobado mediante Pull Request (#218).
+- [x] Entregables integrados en **develop** (#219).
 
 Esta lista se volverá a comprobar antes de crear la etiqueta v0.4.0 (#220).
 
-#### 6.2.7. Tareas a futuro
+#### 6.2.8. Tareas a futuro
 
 No son incumplimientos de este sprint, sino trabajo previsto para sprints posteriores:
 
@@ -2646,13 +2668,96 @@ A partir de ahora, cada Pull Request tendrá la aprobación de otra persona ante
 
 **Responsable: Carmen Monge** · Issue [#219](https://github.com/stockscan-team/stockscan-sga/issues/219).
 
-> **Pendiente de incorporar:** la comprobación de que los entregables del sprint están integrados en la rama acordada. La tarea sigue abierta. A 18 de diciembre, la documentación del sprint está en `main` y la rama `develop` sigue en un commit inicial del proyecto, así que habrá que decidir si se integra en `develop` o se da `main` por rama de entrega.
+#### 6.7.1. Registro
+
+| Dato | Valor |
+|---|---|
+| Revisión | Carmen Monge (DevOps & QA Engineer) |
+| Fecha | 21 de diciembre de 2026 |
+| Pull Request | #242, de **main** a **develop** |
+| Revisión del equipo | Aprobado en GitHub por Ángel Luis Sánchez. Álvaro López lo revisó con un comentario favorable y lo fusionó. Elena Sáez dio su conformidad en un comentario. |
+| Resultado | **Integración correcta** |
+
+#### 6.7.2. Situación antes de integrar
+
+**develop** seguía en el commit a7ff18f del 28 de septiembre, sin cambios propios. Los Pull Requests del Sprint 4 se fusionaron directamente en **main**, así que a **develop** le faltaban 456 commits. Esta desviación del flujo de trabajo se registró como INC-07 en #214.
+
+#### 6.7.3. Comprobaciones
+
+| Punto | Resultado |
+|---|---|
+| Rama **develop** | Existe. |
+| Pull Requests aprobados | El #242 ha sido aprobado y fusionado en **develop** el 21 de diciembre. Los anteriores (#177 a #181 y #238 a #241) se fusionaron en **main** sin revisión, como se documenta en #218, y se han revisado dentro de este. |
+| Cambios del Sprint 4 | **develop** contiene los requisitos, los diagramas, "schema.sql", el diseño de seguridad, ".env.example", la matriz de trazabilidad y la memoria. |
+| Historial | El commit de fusión 3ccdca7 aparece en **develop** con el mensaje "Merge pull request #242 from stockscan-team/main". |
+| Conflictos | Ninguno. La comparación de ramas devuelve "1  0": **develop** solo tiene de más el commit de fusión y no le falta nada de **main**. |
+| Compilación | La ejecución #199 de GitHub Actions sobre **develop**, del commit 3ccdca7, termina correctamente. |
+| Pruebas | La misma ejecución pasa las 157 pruebas unitarias y las 5 de integración sin fallos. |
+
+#### 6.7.4. Incidencias
+
+Con esta integración quedan resueltas INC-06 (Pull Requests sin aprobar) e INC-07 (**develop** desactualizada), registradas en #214. No se han encontrado incidencias nuevas.
+
+**Evidencias.** Comparación de ramas y ejecución de GitHub Actions.
+<div align="center">
+
+<img width="489" height="49" alt="salida bash" src="https://github.com/user-attachments/assets/ccb704b7-c7ba-46a3-b77c-b9e0f0c6eb7d" />
+
+<img width="1010" height="369" alt="action 3ccdca7" src="https://github.com/user-attachments/assets/a449cfed-08ce-4e1d-982c-ec7c40887ffd" />
+
+</div>
 
 ### 6.8. Etiquetado de la versión v0.4.0
 
 **Responsable: Carmen Monge** · Issue [#220](https://github.com/stockscan-team/stockscan-sga/issues/220).
 
-> **Pendiente de incorporar:** la creación de la etiqueta `v0.4.0` y el commit al que apunta. A 18 de diciembre, la última etiqueta del repositorio es `v0.3.0`. La tarea sigue abierta.
+#### 6.8.1. Registro
+
+| Dato | Valor |
+|---|---|
+| Responsable | Carmen Monge (DevOps & QA Engineer) |
+| Fecha | 21 de diciembre de 2026 |
+| Etiqueta | v0.4.0 |
+| Rama y commit | **develop**, commit 3ccdca7 (fusión del #242) |
+| Versión publicada | [v0.4.0](https://github.com/stockscan-team/stockscan-sga/releases/tag/v0.4.0) |
+| Resultado | **Versión etiquetada** |
+
+#### 6.8.2. Comprobaciones antes de etiquetar
+
+| Punto | Resultado |
+|---|---|
+| Entregables en **develop** | Integrados con el #242, aprobado por el equipo (#219). |
+| Versión preparada | Se cumplen los cinco criterios de la Definition of Done (#214). La ejecución #199 de GitHub Actions sobre **develop** compila el proyecto y pasa las pruebas sin fallos. |
+| Cambios pendientes de integración | Ninguno. La comparación de **develop** con **main** devuelve "1  0": a **develop** no le falta nada. |
+
+#### 6.8.3. Creación y publicación
+
+| Punto | Resultado |
+|---|---|
+| Commit de la etiqueta | El commit de fusión del #242 en **develop**, que contiene todos los entregables del Sprint 4. |
+| Descripción | La versión publicada resume el contenido del sprint, su verificación y lo previsto para el Sprint 5. |
+| Publicación en GitHub | La etiqueta se ha publicado en el repositorio remoto al crear la versión. |
+| Etiqueta en el repositorio | v0.4.0 aparece en el apartado de etiquetas y en el de versiones. GitHub Actions ha vuelto a comprobarla en la ejecución #200, con resultado correcto. |
+| Commit correcto | La etiqueta y la rama **develop** apuntan al mismo commit. |
+| Historial de versiones | v0.4.0 figura después de v0.3.0, del 15 de noviembre de 2026. |
+
+#### 6.8.4. Memoria
+
+Los apartados 6.7 y 6.8 de la memoria se han completado después de crear la etiqueta, porque documentan la integración y esta misma versión. Por eso están en **main**, y no en el commit de la etiqueta.
+
+#### 6.8.5. Contenido de la versión
+
+La versión reúne los entregables de las tareas 4.1 a 4.6: requisitos, historias de usuario, diagramas, diseño de la base de datos, arquitectura, diseño de seguridad, matriz de trazabilidad y memoria. La descripción completa está en la versión publicada.
+
+**Evidencias.** Versión publicada en GitHub y commit de la etiqueta.
+
+<div align="center">
+
+<img width="1211" height="701" alt="version4" src="https://github.com/user-attachments/assets/2e52e192-effa-442b-b0f2-8bf606c34d68" /><br/>
+
+<img width="498" height="169" alt="bah version4" src="https://github.com/user-attachments/assets/8800648c-af0d-40ad-b961-692e4cba53ce" />
+
+</div>
 
 ### 6.9. Revisión y finalización del SOW
 
